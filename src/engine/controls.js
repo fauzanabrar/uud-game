@@ -102,15 +102,23 @@ export class MobileFreeRoamControls {
     this.canvas.addEventListener('touchcancel', endTouch, { passive: true });
 
     // Fallback uji cepat di PC (WASD + Panah + Klik)
-    window.addEventListener('keydown', (e) => this.keys.add(e.code));
+    window.addEventListener('keydown', (e) => {
+      const tag = e.target?.tagName;
+      if (!this.enabled || tag === 'INPUT' || tag === 'TEXTAREA') return;
+      this.keys.add(e.code);
+    });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    window.addEventListener('blur', () => this.keys.clear());
     this.canvas.addEventListener('click', (e) => {
       if (this.enabled) this.onTap(e.clientX, e.clientY);
     });
   }
 
   update(dt) {
-    if (!this.enabled) return;
+    if (!this.enabled) {
+      if (this.keys.size > 0) this.keys.clear();
+      return;
+    }
 
     if (this.keys.has('ArrowLeft')) this.yaw += 1.8 * dt;
     if (this.keys.has('ArrowRight')) this.yaw -= 1.8 * dt;

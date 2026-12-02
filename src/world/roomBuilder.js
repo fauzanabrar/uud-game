@@ -162,6 +162,328 @@ const ZONE_THEMES = {
     fogColor: '#a6c4c8',
     patrolFogColor: '#0d1c1e',
     fogDensity: 0.012
+  },
+  zona4: {
+    floorBase: '#746458',
+    floorAlt: '#827164',
+    floorVein: '#a89688',
+    grout: '#5c4e44',
+    wallBase: '#c5a88e',
+    wallPanel: '#d4bca4',
+    wallTrim: '#78350f',
+    pillar: '#78350f',
+    pillarCap: '#d97706',
+    baseboard: '#5e4c3f',
+    beam: '#947e6c',
+    ceiling: '#cbb49f',
+    ceilingTrim: '#b0967f',
+    skylightEmissive: '#fde68a',
+    accent: '#d97706',
+    guideBorder: '#78350f',
+    chevron: '#fef3c7',
+    skyBg: '#cbb4a0',
+    fogColor: '#c7b09c',
+    patrolFogColor: '#1c140e',
+    fogDensity: 0.012
+  },
+  zona5: {
+    floorBase: '#687054',
+    floorAlt: '#767f60',
+    floorVein: '#9aa480',
+    grout: '#525942',
+    wallBase: '#aeb88f',
+    wallPanel: '#c0ca9f',
+    wallTrim: '#3f6212',
+    pillar: '#3f6212',
+    pillarCap: '#c2410c',
+    baseboard: '#555d45',
+    beam: '#8a9470',
+    ceiling: '#bcc4a2',
+    ceilingTrim: '#9fa884',
+    skylightEmissive: '#fed7aa',
+    accent: '#c2410c',
+    guideBorder: '#3f6212',
+    chevron: '#fef3c7',
+    skyBg: '#b8c19e',
+    fogColor: '#b3bc98',
+    patrolFogColor: '#151a0f',
+    fogDensity: 0.012
+  },
+  zona6: {
+    floorBase: '#5d647a',
+    floorAlt: '#697188',
+    floorVein: '#8b94ad',
+    grout: '#474d60',
+    wallBase: '#9aa4c4',
+    wallPanel: '#adb7d4',
+    wallTrim: '#312e81',
+    pillar: '#312e81',
+    pillarCap: '#ca8a04',
+    baseboard: '#4b5266',
+    beam: '#7b84a1',
+    ceiling: '#aeb7d1',
+    ceilingTrim: '#8f99b8',
+    skylightEmissive: '#fde047',
+    accent: '#ca8a04',
+    guideBorder: '#312e81',
+    chevron: '#fef3c7',
+    skyBg: '#aab3ce',
+    fogColor: '#a2acc7',
+    patrolFogColor: '#111424',
+    fogDensity: 0.012
+  },
+  zona7: {
+    floorBase: '#785c64',
+    floorAlt: '#876972',
+    floorVein: '#ac8e97',
+    grout: '#5e474e',
+    wallBase: '#c9a0ab',
+    wallPanel: '#d8b4be',
+    wallTrim: '#881337',
+    pillar: '#881337',
+    pillarCap: '#0284c7',
+    baseboard: '#614950',
+    beam: '#9c7d86',
+    ceiling: '#cfaeb7',
+    ceilingTrim: '#b38f99',
+    skylightEmissive: '#bae6fd',
+    accent: '#0284c7',
+    guideBorder: '#881337',
+    chevron: '#e0f2fe',
+    skyBg: '#cfb0b8',
+    fogColor: '#c9a8b1',
+    patrolFogColor: '#1f1116',
+    fogDensity: 0.012
+  },
+  zona8: {
+    floorBase: '#506b58',
+    floorAlt: '#5c7a65',
+    floorVein: '#7c9c86',
+    grout: '#3b5242',
+    wallBase: '#86b394',
+    wallPanel: '#9ac2a7',
+    wallTrim: '#064e3b',
+    pillar: '#064e3b',
+    pillarCap: '#b45309',
+    baseboard: '#405747',
+    beam: '#6b9478',
+    ceiling: '#99bea4',
+    ceilingTrim: '#789e84',
+    skylightEmissive: '#fef08a',
+    accent: '#b45309',
+    guideBorder: '#064e3b',
+    chevron: '#fef3c7',
+    skyBg: '#92bba0',
+    fogColor: '#8ab598',
+    patrolFogColor: '#0c1a11',
+    fogDensity: 0.012
+  },
+  zona9: {
+    floorBase: '#5e676e',
+    floorAlt: '#6b757d',
+    floorVein: '#8c969e',
+    grout: '#474e54',
+    wallBase: '#a3adb5',
+    wallPanel: '#b4bdc4',
+    wallTrim: '#1e3a8a',
+    pillar: '#1e3a8a',
+    pillarCap: '#d97706',
+    baseboard: '#4b5359',
+    beam: '#808b94',
+    ceiling: '#b0b8bf',
+    ceilingTrim: '#8e98a1',
+    skylightEmissive: '#fde68a',
+    accent: '#d97706',
+    guideBorder: '#1e3a8a',
+    chevron: '#fef3c7',
+    skyBg: '#adb6bd',
+    fogColor: '#a6afb7',
+    patrolFogColor: '#12161a',
+    fogDensity: 0.012
+  },
+  zona10: {
+    floorBase: '#6e4e47',
+    floorAlt: '#7c5951',
+    floorVein: '#9e7a72',
+    grout: '#543b35',
+    wallBase: '#bd8f84',
+    wallPanel: '#cca197',
+    wallTrim: '#7f1d1d',
+    pillar: '#7f1d1d',
+    pillarCap: '#ca8a04',
+    baseboard: '#573d37',
+    beam: '#966c62',
+    ceiling: '#c49b91',
+    ceilingTrim: '#a67b70',
+    skylightEmissive: '#fde047',
+    accent: '#ca8a04',
+    guideBorder: '#7f1d1d',
+    chevron: '#fef3c7',
+    skyBg: '#c3998f',
+    fogColor: '#bc9085',
+    patrolFogColor: '#1c100d',
+    fogDensity: 0.012
+  },
+  zona11: {
+    floorBase: '#7d634b',
+    floorAlt: '#8c6f55',
+    floorVein: '#b09176',
+    grout: '#614b38',
+    wallBase: '#d4ad88',
+    wallPanel: '#e0bf9f',
+    wallTrim: '#1d4ed8',
+    pillar: '#1d4ed8',
+    pillarCap: '#b91c1c',
+    baseboard: '#664f3a',
+    beam: '#9e7c5d',
+    ceiling: '#d8b798',
+    ceilingTrim: '#b89474',
+    skylightEmissive: '#fed7aa',
+    accent: '#b91c1c',
+    guideBorder: '#1d4ed8',
+    chevron: '#fef3c7',
+    skyBg: '#d8b594',
+    fogColor: '#cfa986',
+    patrolFogColor: '#1f160d',
+    fogDensity: 0.012
+  },
+  zona12a: {
+    floorBase: '#556e7d',
+    floorAlt: '#617d8e',
+    floorVein: '#84a2b5',
+    grout: '#405461',
+    wallBase: '#8fb5cc',
+    wallPanel: '#a6c6d9',
+    wallTrim: '#0f766e',
+    pillar: '#0f766e',
+    pillarCap: '#d97706',
+    baseboard: '#435866',
+    beam: '#6e8c9e',
+    ceiling: '#9ec0d4',
+    ceilingTrim: '#7ba0b5',
+    skylightEmissive: '#bae6fd',
+    accent: '#d97706',
+    guideBorder: '#0f766e',
+    chevron: '#fef3c7',
+    skyBg: '#9ac0d6',
+    fogColor: '#91b8cf',
+    patrolFogColor: '#0d1821',
+    fogDensity: 0.012
+  },
+  zona12b: {
+    floorBase: '#6a5c75',
+    floorAlt: '#776883',
+    floorVein: '#9a8aa6',
+    grout: '#52465c',
+    wallBase: '#b29ec4',
+    wallPanel: '#c4b3d4',
+    wallTrim: '#581c87',
+    pillar: '#581c87',
+    pillarCap: '#047857',
+    baseboard: '#55495e',
+    beam: '#8b799c',
+    ceiling: '#bcabd0',
+    ceilingTrim: '#9b87b0',
+    skylightEmissive: '#e9d5ff',
+    accent: '#047857',
+    guideBorder: '#581c87',
+    chevron: '#d1fae5',
+    skyBg: '#b8a5c9',
+    fogColor: '#ae9ac0',
+    patrolFogColor: '#17111f',
+    fogDensity: 0.012
+  },
+  zona13: {
+    floorBase: '#756e52',
+    floorAlt: '#847c5d',
+    floorVein: '#a89f7c',
+    grout: '#59533e',
+    wallBase: '#cfc396',
+    wallPanel: '#ddd3ab',
+    wallTrim: '#1e3a8a',
+    pillar: '#1e3a8a',
+    pillarCap: '#92400e',
+    baseboard: '#5c563f',
+    beam: '#9c926d',
+    ceiling: '#d4ca9f',
+    ceilingTrim: '#b3a77d',
+    skylightEmissive: '#fef08a',
+    accent: '#92400e',
+    guideBorder: '#1e3a8a',
+    chevron: '#fef3c7',
+    skyBg: '#d4c9a1',
+    fogColor: '#cbc096',
+    patrolFogColor: '#1c190f',
+    fogDensity: 0.012
+  },
+  zona14: {
+    floorBase: '#566b55',
+    floorAlt: '#637a62',
+    floorVein: '#849e83',
+    grout: '#415240',
+    wallBase: '#96b894',
+    wallPanel: '#aac7a8',
+    wallTrim: '#9a3412',
+    pillar: '#9a3412',
+    pillarCap: '#ca8a04',
+    baseboard: '#445743',
+    beam: '#769674',
+    ceiling: '#a2c0a0',
+    ceilingTrim: '#82a380',
+    skylightEmissive: '#fde68a',
+    accent: '#ca8a04',
+    guideBorder: '#9a3412',
+    chevron: '#fef3c7',
+    skyBg: '#9ec09c',
+    fogColor: '#95b893',
+    patrolFogColor: '#0f1c10',
+    fogDensity: 0.012
+  },
+  zona15: {
+    floorBase: '#636870',
+    floorAlt: '#707680',
+    floorVein: '#9299a3',
+    grout: '#4b4f56',
+    wallBase: '#b6bcc4',
+    wallPanel: '#c7ccd4',
+    wallTrim: '#991b1b',
+    pillar: '#991b1b',
+    pillarCap: '#b45309',
+    baseboard: '#4d5259',
+    beam: '#8b929c',
+    ceiling: '#c1c6ce',
+    ceilingTrim: '#a1a8b2',
+    skylightEmissive: '#fed7aa',
+    accent: '#b45309',
+    guideBorder: '#991b1b',
+    chevron: '#fef3c7',
+    skyBg: '#bcc2ca',
+    fogColor: '#b3b9c2',
+    patrolFogColor: '#15171c',
+    fogDensity: 0.012
+  },
+  zona16: {
+    floorBase: '#6b564c',
+    floorAlt: '#7a6358',
+    floorVein: '#9e8579',
+    grout: '#52413a',
+    wallBase: '#b89b8c',
+    wallPanel: '#c9afa2',
+    wallTrim: '#7f1d1d',
+    pillar: '#7f1d1d',
+    pillarCap: '#1e3a8a',
+    baseboard: '#57453d',
+    beam: '#917669',
+    ceiling: '#c2a799',
+    ceilingTrim: '#a38779',
+    skylightEmissive: '#fde047',
+    accent: '#7f1d1d',
+    guideBorder: '#1e3a8a',
+    chevron: '#fef3c7',
+    skyBg: '#bfA294',
+    fogColor: '#b59889',
+    patrolFogColor: '#1c130f',
+    fogDensity: 0.012
   }
 };
 
@@ -307,7 +629,7 @@ const PLAQUE_STYLES = {
   'twk:revealed': { bg: '#ffffff', border: '#10b981', subColor: '#047857', textColor: '#0f172a', subText: '✓ JAWABAN BENAR' }
 };
 
-function createPlaqueTexture(mainText, styleKey, orderLabel = null, isBranch = false) {
+function createPlaqueTexture(mainText, styleKey, orderLabel = null, badgeMode = 'none') {
   const style = PLAQUE_STYLES[styleKey] || PLAQUE_STYLES['explore:new'];
   const canvas = document.createElement('canvas');
   canvas.width = 384;
@@ -321,7 +643,7 @@ function createPlaqueTexture(mainText, styleKey, orderLabel = null, isBranch = f
   ctx.lineWidth = 10;
   ctx.strokeRect(5, 5, 374, 118);
 
-  const subPrefix = isBranch ? '★ SISIPAN • ' : '';
+  const subPrefix = badgeMode === 'branch' ? '★ SISIPAN • ' : badgeMode === 'abolished' ? '⊘ DIHAPUS • ' : '';
   const subTitle = orderLabel ? `${style.subText} • ${orderLabel}` : `${subPrefix}${style.subText}`;
 
   ctx.fillStyle = style.subColor;
@@ -330,9 +652,11 @@ function createPlaqueTexture(mainText, styleKey, orderLabel = null, isBranch = f
   ctx.textBaseline = 'middle';
   ctx.fillText(subTitle, 192, 34);
 
+  const displayMain = badgeMode === 'branch' ? `★ ${mainText}` : badgeMode === 'abolished' ? `⊘ ${mainText}` : mainText;
+  const fontSize = displayMain.length > 14 ? 30 : displayMain.length > 10 ? 35 : 42;
   ctx.fillStyle = style.textColor;
-  ctx.font = 'bold 42px system-ui, sans-serif';
-  ctx.fillText(isBranch ? `★ ${mainText}` : mainText, 192, 82);
+  ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
+  ctx.fillText(displayMain, 192, 82);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -646,6 +970,13 @@ export class RoomBuilder {
       roughness: 0.4,
       metalness: 0.18
     });
+    const abolishedTrimMat = new THREE.MeshStandardMaterial({
+      color: '#b91c1c',
+      emissive: '#d97706',
+      emissiveIntensity: 0.16,
+      roughness: 0.44,
+      metalness: 0.16
+    });
     const plaqueGeo = new THREE.PlaneGeometry(0.86, 0.29);
     const hitboxGeo = new THREE.CylinderGeometry(0.88, 0.88, 2.35, 8);
     const hitboxMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -656,22 +987,46 @@ export class RoomBuilder {
       const podiumGroup = new THREE.Group();
       podiumGroup.position.set(px, 0, pz);
 
+      const isAbolished = Boolean(locus.isAbolished);
+      const colMat = isAbolished
+        ? new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.58, metalness: 0.08 })
+        : podiumBodyMat;
+
       const lowerPlinth = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.82, 0.16, 8), podiumStoneMat);
       lowerPlinth.position.y = 0.08;
-      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.64, 0.72, 8), podiumBodyMat);
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.64, 0.72, 8), colMat);
       column.position.y = 0.52;
       const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.58, 0.12, 8), podiumStoneMat);
       topCap.position.y = 0.94;
 
       podiumGroup.add(lowerPlinth, column, topCap);
 
-      // Penanda arsitektur halus untuk pasal sisipan amandemen (6A, 7A, 7B, 7C): kerah ganda emas oktagonal
+      // Penanda arsitektur halus untuk pasal sisipan amandemen: kerah ganda emas oktagonal
       if (locus.isAmendmentBranch) {
         const lowerCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.69, 0.055, 8), branchTrimMat);
         lowerCollar.position.y = 0.2;
         const upperCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.62, 0.05, 8), branchTrimMat);
         upperCollar.position.y = 0.85;
         podiumGroup.add(lowerCollar, upperCollar);
+      }
+
+      // Penanda monumen Bab Dihapus (aktif visual khas di Mode Eksplorasi; netral di Patroli/TWK)
+      let abolishedTrimGroup = null;
+      if (isAbolished) {
+        abolishedTrimGroup = new THREE.Group();
+        const diagGeo = new THREE.BoxGeometry(1.16, 0.05, 0.05);
+        [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ang) => {
+          const ribA = new THREE.Mesh(diagGeo, abolishedTrimMat);
+          ribA.position.set(Math.sin(ang) * 0.59, 0.52, Math.cos(ang) * 0.59);
+          ribA.rotation.y = ang;
+          ribA.rotation.z = 0.42;
+          const ribB = new THREE.Mesh(diagGeo, branchTrimMat);
+          ribB.position.set(Math.sin(ang) * 0.59, 0.52, Math.cos(ang) * 0.59);
+          ribB.rotation.y = ang;
+          ribB.rotation.z = -0.42;
+          abolishedTrimGroup.add(ribA, ribB);
+        });
+        podiumGroup.add(abolishedTrimGroup);
       }
 
       const ringMat = new THREE.MeshStandardMaterial({
@@ -714,6 +1069,9 @@ export class RoomBuilder {
         code: locus.code,
         order: locus.order,
         isAmendmentBranch: Boolean(locus.isAmendmentBranch),
+        isAbolished,
+        abolishedBodyMat: isAbolished ? colMat : null,
+        abolishedTrimGroup,
         plaqueKey: null,
         ringColor: '#3b82f6',
         baseEmissive: 0.7,
@@ -863,13 +1221,28 @@ export class RoomBuilder {
         }
       }
 
-      const showBranchBadge = mode === 'explore' && entry.isAmendmentBranch;
-      const fullCacheKey = `${nextKey}:${mainText}:${showBranchBadge ? '1' : '0'}`;
+      const badgeMode = mode !== 'explore'
+        ? 'none'
+        : entry.isAbolished
+          ? 'abolished'
+          : entry.isAmendmentBranch
+            ? 'branch'
+            : 'none';
+
+      if (entry.isAbolished && entry.abolishedBodyMat) {
+        const showAbolishedStyle = mode === 'explore';
+        entry.abolishedBodyMat.color.set(showAbolishedStyle ? '#334155' : '#ffffff');
+        if (entry.abolishedTrimGroup) {
+          entry.abolishedTrimGroup.visible = showAbolishedStyle;
+        }
+      }
+
+      const fullCacheKey = `${nextKey}:${mainText}:${badgeMode}`;
       if (entry.plaqueKey !== fullCacheKey) {
         if (entry.plaqueMat.map) {
           entry.plaqueMat.map.dispose();
         }
-        entry.plaqueMat.map = createPlaqueTexture(mainText, nextKey, orderLabel, showBranchBadge);
+        entry.plaqueMat.map = createPlaqueTexture(mainText, nextKey, orderLabel, badgeMode);
         entry.plaqueMat.needsUpdate = true;
         entry.plaqueKey = fullCacheKey;
       }

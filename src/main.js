@@ -75,6 +75,104 @@ const ZONE_UI_ACCENTS = {
     soft: 'rgba(15, 118, 110, 0.13)',
     border: 'rgba(15, 118, 110, 0.38)',
     fg: '#ffffff'
+  },
+  zona4: {
+    accent: '#b45309',
+    ink: '#78350f',
+    soft: 'rgba(180, 83, 9, 0.13)',
+    border: 'rgba(180, 83, 9, 0.38)',
+    fg: '#ffffff'
+  },
+  zona5: {
+    accent: '#4d7c0f',
+    ink: '#3f6212',
+    soft: 'rgba(77, 124, 15, 0.13)',
+    border: 'rgba(77, 124, 15, 0.38)',
+    fg: '#ffffff'
+  },
+  zona6: {
+    accent: '#3730a3',
+    ink: '#312e81',
+    soft: 'rgba(55, 48, 163, 0.13)',
+    border: 'rgba(55, 48, 163, 0.38)',
+    fg: '#ffffff'
+  },
+  zona7: {
+    accent: '#9f1239',
+    ink: '#881337',
+    soft: 'rgba(159, 18, 57, 0.13)',
+    border: 'rgba(159, 18, 57, 0.38)',
+    fg: '#ffffff'
+  },
+  zona8: {
+    accent: '#047857',
+    ink: '#064e3b',
+    soft: 'rgba(4, 120, 87, 0.13)',
+    border: 'rgba(4, 120, 87, 0.38)',
+    fg: '#ffffff'
+  },
+  zona9: {
+    accent: '#1e3a8a',
+    ink: '#1e3a8a',
+    soft: 'rgba(30, 58, 138, 0.13)',
+    border: 'rgba(30, 58, 138, 0.38)',
+    fg: '#ffffff'
+  },
+  zona10: {
+    accent: '#991b1b',
+    ink: '#7f1d1d',
+    soft: 'rgba(153, 27, 27, 0.13)',
+    border: 'rgba(153, 27, 27, 0.38)',
+    fg: '#ffffff'
+  },
+  zona11: {
+    accent: '#b91c1c',
+    ink: '#991b1b',
+    soft: 'rgba(185, 28, 28, 0.13)',
+    border: 'rgba(185, 28, 28, 0.38)',
+    fg: '#ffffff'
+  },
+  zona12a: {
+    accent: '#0f766e',
+    ink: '#115e59',
+    soft: 'rgba(15, 118, 110, 0.13)',
+    border: 'rgba(15, 118, 110, 0.38)',
+    fg: '#ffffff'
+  },
+  zona12b: {
+    accent: '#581c87',
+    ink: '#4c1d95',
+    soft: 'rgba(88, 28, 135, 0.13)',
+    border: 'rgba(88, 28, 135, 0.38)',
+    fg: '#ffffff'
+  },
+  zona13: {
+    accent: '#92400e',
+    ink: '#78350f',
+    soft: 'rgba(146, 64, 14, 0.13)',
+    border: 'rgba(146, 64, 14, 0.38)',
+    fg: '#ffffff'
+  },
+  zona14: {
+    accent: '#ca8a04',
+    ink: '#854d0e',
+    soft: 'rgba(202, 138, 4, 0.14)',
+    border: 'rgba(202, 138, 4, 0.42)',
+    fg: '#111827'
+  },
+  zona15: {
+    accent: '#991b1b',
+    ink: '#7f1d1d',
+    soft: 'rgba(153, 27, 27, 0.13)',
+    border: 'rgba(153, 27, 27, 0.38)',
+    fg: '#ffffff'
+  },
+  zona16: {
+    accent: '#7f1d1d',
+    ink: '#7f1d1d',
+    soft: 'rgba(127, 29, 29, 0.13)',
+    border: 'rgba(127, 29, 29, 0.38)',
+    fg: '#ffffff'
   }
 };
 
@@ -117,6 +215,9 @@ let openedTwkSheet = false;
 let exploreClozeMode = 'full';
 let exploreVerseIndex = 0; // -1 = Semua ayat
 let toastTimer = null;
+let zoneModalFilter = 'all'; // 'all' | 'due' | 'incomplete'
+let zoneSearchQuery = '';
+let deferredInstallPrompt = null;
 
 const twkState = {
   modeBeforeSetup: 'explore',
@@ -211,6 +312,19 @@ const ui = {
   btnTwkZoneMove: document.getElementById('btn-twk-zone-move'),
   zoneModal: document.getElementById('zone-modal'),
   zoneList: document.getElementById('zone-list'),
+  zoneOnlineBadge: document.getElementById('zone-online-badge'),
+  zoneMasteryBadge: document.getElementById('zone-mastery-badge'),
+  zoneGlobalFraction: document.getElementById('zone-global-fraction'),
+  zoneGlobalFill: document.getElementById('zone-global-fill'),
+  zoneStatLearned: document.getElementById('zone-stat-learned'),
+  zoneStatDue: document.getElementById('zone-stat-due'),
+  zoneStatTwk: document.getElementById('zone-stat-twk'),
+  zoneSearchWrap: document.getElementById('zone-search-wrap'),
+  inputZoneSearch: document.getElementById('input-zone-search'),
+  btnClearZoneSearch: document.getElementById('btn-clear-zone-search'),
+  zoneFilterBar: document.getElementById('zone-filter-bar'),
+  zoneFilterBtns: document.querySelectorAll('.zone-filter-btn'),
+  btnInstallPwa: document.getElementById('btn-install-pwa'),
   btnExportBackup: document.getElementById('btn-export-backup'),
   btnImportBackup: document.getElementById('btn-import-backup'),
   inputImportBackup: document.getElementById('input-import-backup')
@@ -1466,9 +1580,12 @@ function openLocusSheet(locus) {
     ui.patrolPanel.classList.add('hidden');
     ui.explorePanel.classList.remove('hidden');
 
-    ui.sheetBadge.textContent = locus.isAmendmentBranch
-      ? `${locus.code} • Urutan #${locus.order} • ★ Sisipan`
-      : `${locus.code} • Urutan #${locus.order}`;
+    const extraTag = locus.isAbolished
+      ? ' • ⊘ Dihapus'
+      : locus.isAmendmentBranch
+        ? ' • ★ Sisipan'
+        : '';
+    ui.sheetBadge.textContent = `${locus.code} • Urutan #${locus.order}${extraTag}`;
     ui.sheetTitle.textContent = locus.title;
 
     exploreVerseIndex = 0;
@@ -1498,18 +1615,91 @@ function closeSheet() {
   controls.enabled = true;
 }
 
+function isRunningStandalone() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function syncInstallButton() {
+  ui.btnInstallPwa.classList.toggle(
+    'hidden',
+    !deferredInstallPrompt || isRunningStandalone()
+  );
+}
+
+function updateOnlineBadge() {
+  const online = navigator.onLine !== false;
+  ui.zoneOnlineBadge.textContent = online ? 'Siap Offline' : 'Mode Offline';
+  ui.zoneOnlineBadge.classList.toggle('is-offline', !online);
+}
+
+function renderZoneModalSummary() {
+  let totalLoci = 0;
+  let totalLearned = 0;
+  let totalDue = 0;
+
+  ZONES.forEach((z) => {
+    const s = getZoneStats(z);
+    totalLoci += s.total;
+    totalLearned += s.learned;
+    totalDue += s.due;
+  });
+
+  const pct = totalLoci ? Math.round((totalLearned / totalLoci) * 100) : 0;
+  ui.zoneGlobalFraction.textContent = `${totalLearned} / ${totalLoci} Dipelajari`;
+  ui.zoneGlobalFill.style.width = `${pct}%`;
+  ui.zoneMasteryBadge.classList.toggle('hidden', !(totalLoci > 0 && totalLearned >= totalLoci));
+  ui.zoneStatLearned.textContent = String(totalLearned);
+  ui.zoneStatDue.textContent = String(totalDue);
+
+  const twk = getTwkStats();
+  ui.zoneStatTwk.textContent = twk.totalAnswered > 0
+    ? `${Math.round((twk.totalCorrect / twk.totalAnswered) * 100)}%`
+    : '-';
+}
+
+function isTwkSearchRestricted() {
+  return activeMode === 'twk' && Boolean(twkState.session && !twkState.session.finished);
+}
+
 function renderZoneModalList() {
   ui.zoneList.replaceChildren();
+  renderZoneModalSummary();
+  updateOnlineBadge();
+  syncInstallButton();
+
+  const restrictedForTwk = isTwkSearchRestricted();
+  ui.zoneSearchWrap.classList.toggle('hidden', restrictedForTwk);
+  ui.zoneFilterBar.classList.toggle('hidden', restrictedForTwk);
 
   const defaultGroups = {
     zona0: 'Pembukaan',
-    zona1: 'Bab I',
-    zona2: 'Bab II'
+    zona1: 'Bab I–II',
+    zona2: 'Bab I–II'
   };
+  const q = restrictedForTwk ? '' : zoneSearchQuery.trim().toLowerCase();
+  const activeFilter = restrictedForTwk ? 'all' : zoneModalFilter;
   let lastGroup = null;
+  let renderedCount = 0;
 
   ZONES.forEach((z) => {
+    const stats = getZoneStats(z);
+    if (activeFilter === 'due' && stats.due === 0) return;
+    if (activeFilter === 'incomplete' && stats.learned >= stats.total) return;
+
     const groupName = z.group || defaultGroups[z.id] || 'Lainnya';
+    let matchingLoci = [];
+    if (q) {
+      const zoneHaystack = `${z.title} ${z.subtitle} ${groupName}`.toLowerCase();
+      const zoneMatches = zoneHaystack.includes(q);
+      matchingLoci = z.loci.filter((l) => (
+        `${l.code} ${l.title} ${l.keyword}`.toLowerCase().includes(q)
+      ));
+      if (!zoneMatches && matchingLoci.length === 0) return;
+    }
+
     if (groupName !== lastGroup) {
       lastGroup = groupName;
       const divider = document.createElement('div');
@@ -1518,8 +1708,11 @@ function renderZoneModalList() {
       ui.zoneList.appendChild(divider);
     }
 
-    const stats = getZoneStats(z);
+    renderedCount += 1;
     const pct = stats.total ? Math.round((stats.learned / stats.total) * 100) : 0;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'zone-entry-wrap';
 
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -1579,18 +1772,57 @@ function renderZoneModalList() {
       closeZoneModal();
       requestZoneChange(z.id);
     });
-    ui.zoneList.appendChild(btn);
+    wrap.appendChild(btn);
+
+    if (matchingLoci.length > 0) {
+      const chipsRow = document.createElement('div');
+      chipsRow.className = 'zone-match-chips';
+      matchingLoci.slice(0, 4).forEach((locus) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'zone-match-chip';
+        chip.textContent = `Cocok: ${locus.code} — ${locus.title}`;
+        chip.addEventListener('click', () => {
+          closeZoneModal();
+          if (z.id !== activeZone.id) {
+            requestZoneChange(z.id);
+          }
+          facePodiumInRoom(locus);
+          showToast(`Mengarah ke ${locus.code} (${z.title}).`);
+        });
+        chipsRow.appendChild(chip);
+      });
+      wrap.appendChild(chipsRow);
+    }
+
+    ui.zoneList.appendChild(wrap);
   });
+
+  if (renderedCount === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'zone-empty-msg';
+    empty.textContent = q
+      ? `Tidak ditemukan pasal atau ruangan yang cocok dengan "${zoneSearchQuery.trim()}".`
+      : 'Tidak ada ruangan pada kategori filter ini.';
+    ui.zoneList.appendChild(empty);
+  }
 }
 
 function openZoneModal() {
-  if (openedLocus) closeSheet();
+  if (openedLocus || openedTwkSheet) closeSheet();
+  closeTwkConfirm(false);
   controls.enabled = false;
-  focusedTarget = null;
-  roomBuilder.setFocusedTarget(null);
-  ui.reticle.classList.remove('active', 'is-portal', 'is-mystery');
-  ui.reticleLabel.classList.add('hidden');
-  ui.btnAction.classList.add('hidden');
+  clearFocusUI();
+
+  if (isTwkSearchRestricted()) {
+    zoneSearchQuery = '';
+    ui.inputZoneSearch.value = '';
+    ui.btnClearZoneSearch.classList.add('hidden');
+  }
+
+  ui.zoneFilterBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.filter === zoneModalFilter);
+  });
 
   renderZoneModalList();
   ui.zoneModal.classList.add('is-open');
@@ -1808,6 +2040,60 @@ document.getElementById('btn-zones').addEventListener('click', openZoneModal);
 document.getElementById('btn-close-modal').addEventListener('click', closeZoneModal);
 ui.zoneModal.addEventListener('click', (e) => {
   if (e.target === ui.zoneModal) closeZoneModal();
+});
+
+ui.inputZoneSearch.addEventListener('input', () => {
+  zoneSearchQuery = ui.inputZoneSearch.value;
+  ui.btnClearZoneSearch.classList.toggle('hidden', !zoneSearchQuery.trim());
+  renderZoneModalList();
+});
+
+ui.btnClearZoneSearch.addEventListener('click', () => {
+  zoneSearchQuery = '';
+  ui.inputZoneSearch.value = '';
+  ui.btnClearZoneSearch.classList.add('hidden');
+  renderZoneModalList();
+  ui.inputZoneSearch.focus();
+});
+
+ui.zoneFilterBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    zoneModalFilter = btn.dataset.filter || 'all';
+    ui.zoneFilterBtns.forEach((b) => {
+      b.classList.toggle('active', b.dataset.filter === zoneModalFilter);
+    });
+    renderZoneModalList();
+  });
+});
+
+window.addEventListener('online', updateOnlineBadge);
+window.addEventListener('offline', updateOnlineBadge);
+updateOnlineBadge();
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallButton();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  syncInstallButton();
+  showToast('Aplikasi Istana UUD berhasil dipasang ke layar beranda!');
+});
+
+ui.btnInstallPwa.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  try {
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice?.outcome === 'accepted') {
+      deferredInstallPrompt = null;
+      syncInstallButton();
+    }
+  } catch {
+    // Abaikan jika browser membatalkan dialog pemasangan
+  }
 });
 
 ui.btnExportBackup.addEventListener('click', () => {

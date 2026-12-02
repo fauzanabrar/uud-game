@@ -3,10 +3,10 @@ export const zona3dBab3Kewenangan = {
   group: 'Bab III — Kekuasaan Pemerintahan (4 Ruangan)',
   title: 'Zona 3D: Galeri Kewenangan Khusus',
   subtitle: 'Bab III — Panglima, Perang, Diplomat, Grasi & Dewan (Pasal 10–16)',
-  nextZoneId: 'zona0',
+  nextZoneId: 'zona4',
   room: { width: 16, depth: 24, wallColor: '#8eb6ba', floorColor: '#567275', accentColor: '#ca8a04' },
   spawn: { x: 0, z: 10.2, yaw: 0 },
-  portal: { x: 0, z: -11.4, label: 'Kembali ke Gerbang Proklamasi' },
+  portal: { x: 0, z: -11.4, label: 'Masuk Balai Kabinet — Bab IV–V' },
   loci: [
     {
       id: 'pasal_10',
