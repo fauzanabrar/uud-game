@@ -1,0 +1,154 @@
+export class MobileFreeRoamControls {
+  constructor(canvas, camera, { joyBase, joyKnob, onTap }) {
+    this.canvas = canvas;
+    this.camera = camera;
+    this.camera.rotation.order = 'YXZ';
+    this.joyBase = joyBase;
+    this.joyKnob = joyKnob;
+    this.onTap = onTap;
+
+    this.yaw = 0;
+    this.pitch = 0;
+    this.moveVec = { x: 0, y: 0 };
+    this.keys = new Set();
+    this.enabled = true;
+
+    this.bounds = { minX: -5, maxX: 5, minZ: -5, maxZ: 5 };
+    this.obstacles = [];
+
+    this.moveTouchId = null;
+    this.joyOrigin = { x: 0, y: 0 };
+    this.lookTouchId = null;
+    this.lookLast = { x: 0, y: 0 };
+    this.tapStart = { x: 0, y: 0, t: 0 };
+
+    this._bindEvents();
+  }
+
+  setCollision(bounds, obstacles) {
+    this.bounds = bounds;
+    this.obstacles = obstacles;
+  }
+
+  teleport(x, z, yaw = 0) {
+    this.camera.position.set(x, 1.65, z);
+    this.yaw = yaw;
+    this.pitch = 0;
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+  }
+
+  _bindEvents() {
+    this.canvas.addEventListener('touchstart', (e) => {
+      if (!this.enabled) return;
+      for (const t of e.changedTouches) {
+        const isBottomLeft = t.clientX < window.innerWidth * 0.45 && t.clientY > window.innerHeight * 0.55;
+        if (isBottomLeft && this.moveTouchId === null) {
+          this.moveTouchId = t.identifier;
+          this.joyOrigin = { x: t.clientX, y: t.clientY };
+          this.joyBase.style.left = `${t.clientX}px`;
+          this.joyBase.style.top = `${t.clientY}px`;
+          this.joyBase.classList.remove('hidden');
+        } else if (this.lookTouchId === null) {
+          this.lookTouchId = t.identifier;
+          this.lookLast = { x: t.clientX, y: t.clientY };
+          this.tapStart = { x: t.clientX, y: t.clientY, t: performance.now() };
+        }
+      }
+    }, { passive: true });
+
+    this.canvas.addEventListener('touchmove', (e) => {
+      if (!this.enabled) return;
+      for (const t of e.changedTouches) {
+        if (t.identifier === this.moveTouchId) {
+          const maxR = 45;
+          const dx = t.clientX - this.joyOrigin.x;
+          const dy = t.clientY - this.joyOrigin.y;
+          const dist = Math.hypot(dx, dy);
+          const clamped = Math.min(dist, maxR);
+          const angle = Math.atan2(dy, dx);
+          const kx = Math.cos(angle) * clamped;
+          const ky = Math.sin(angle) * clamped;
+          this.joyKnob.style.transform = `translate(calc(-50% + ${kx}px), calc(-50% + ${ky}px))`;
+          this.moveVec.x = kx / maxR;
+          this.moveVec.y = ky / maxR;
+        } else if (t.identifier === this.lookTouchId) {
+          const dx = t.clientX - this.lookLast.x;
+          const dy = t.clientY - this.lookLast.y;
+          this.lookLast = { x: t.clientX, y: t.clientY };
+          this.yaw -= dx * 0.0055;
+          this.pitch = Math.max(-0.75, Math.min(0.75, this.pitch - dy * 0.0045));
+        }
+      }
+    }, { passive: true });
+
+    const endTouch = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === this.moveTouchId) {
+          this.moveTouchId = null;
+          this.moveVec = { x: 0, y: 0 };
+          this.joyKnob.style.transform = 'translate(-50%, -50%)';
+          this.joyBase.classList.add('hidden');
+        } else if (t.identifier === this.lookTouchId) {
+          const dist = Math.hypot(t.clientX - this.tapStart.x, t.clientY - this.tapStart.y);
+          if (dist < 12 && performance.now() - this.tapStart.t < 260 && this.enabled) {
+            this.onTap(t.clientX, t.clientY);
+          }
+          this.lookTouchId = null;
+        }
+      }
+    };
+
+    this.canvas.addEventListener('touchend', endTouch, { passive: true });
+    this.canvas.addEventListener('touchcancel', endTouch, { passive: true });
+
+    // Fallback uji cepat di PC (WASD + Panah + Klik)
+    window.addEventListener('keydown', (e) => this.keys.add(e.code));
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code));
+    this.canvas.addEventListener('click', (e) => {
+      if (this.enabled) this.onTap(e.clientX, e.clientY);
+    });
+  }
+
+  update(dt) {
+    if (!this.enabled) return;
+
+    if (this.keys.has('ArrowLeft')) this.yaw += 1.8 * dt;
+    if (this.keys.has('ArrowRight')) this.yaw -= 1.8 * dt;
+
+    let forwardInput = -this.moveVec.y;
+    let strafeInput = this.moveVec.x;
+    if (this.keys.has('KeyW')) forwardInput += 1;
+    if (this.keys.has('KeyS')) forwardInput -= 1;
+    if (this.keys.has('KeyD')) strafeInput += 1;
+    if (this.keys.has('KeyA')) strafeInput -= 1;
+
+    const speed = 3.4 * dt;
+    const fx = -Math.sin(this.yaw);
+    const fz = -Math.cos(this.yaw);
+    const rx = Math.cos(this.yaw);
+    const rz = -Math.sin(this.yaw);
+
+    let nx = this.camera.position.x + (fx * forwardInput + rx * strafeInput) * speed;
+    let nz = this.camera.position.z + (fz * forwardInput + rz * strafeInput) * speed;
+
+    // Batas dinding ruangan (AABB)
+    nx = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, nx));
+    nz = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, nz));
+
+    // Batas tabrakan lingkaran podium
+    for (const o of this.obstacles) {
+      const dx = nx - o.x;
+      const dz = nz - o.z;
+      const d = Math.hypot(dx, dz);
+      const minD = o.r + 0.35;
+      if (d < minD && d > 0.001) {
+        nx = o.x + (dx / d) * minD;
+        nz = o.z + (dz / d) * minD;
+      }
+    }
+
+    this.camera.position.x = nx;
+    this.camera.position.z = nz;
+    this.camera.rotation.set(this.pitch, this.yaw, 0);
+  }
+}
