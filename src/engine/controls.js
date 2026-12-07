@@ -22,6 +22,13 @@ export class MobileFreeRoamControls {
     this.lookLast = { x: 0, y: 0 };
     this.tapStart = { x: 0, y: 0, t: 0 };
 
+    this.mousePointerId = null;
+    this.mouseDownPos = { x: 0, y: 0 };
+    this.mouseLastPos = { x: 0, y: 0 };
+    this.mouseMaxDist = 0;
+    this.lastTouchTapTime = 0;
+    this.lastPointerActionTime = 0;
+
     this._bindEvents();
   }
 
@@ -91,6 +98,7 @@ export class MobileFreeRoamControls {
         } else if (t.identifier === this.lookTouchId) {
           const dist = Math.hypot(t.clientX - this.tapStart.x, t.clientY - this.tapStart.y);
           if (dist < 12 && performance.now() - this.tapStart.t < 260 && this.enabled) {
+            this.lastTouchTapTime = performance.now();
             this.onTap(t.clientX, t.clientY);
           }
           this.lookTouchId = null;
@@ -101,23 +109,93 @@ export class MobileFreeRoamControls {
     this.canvas.addEventListener('touchend', endTouch, { passive: true });
     this.canvas.addEventListener('touchcancel', endTouch, { passive: true });
 
-    // Fallback uji cepat di PC (WASD + Panah + Klik)
+    // Kontrol desktop: mouse-drag untuk memutar kamera, klik (< 10px) memicu onTap
+    this.canvas.style.cursor = 'grab';
+
+    this.canvas.addEventListener('pointerdown', (e) => {
+      if (!this.enabled || e.pointerType === 'touch' || e.button !== 0) return;
+      this.mousePointerId = e.pointerId;
+      this.mouseDownPos = { x: e.clientX, y: e.clientY };
+      this.mouseLastPos = { x: e.clientX, y: e.clientY };
+      this.mouseMaxDist = 0;
+      this.canvas.style.cursor = 'grabbing';
+      try {
+        this.canvas.setPointerCapture?.(e.pointerId);
+      } catch {
+        // Abaikan jika browser tidak mendukung pointer capture
+      }
+    });
+
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || e.pointerId !== this.mousePointerId) return;
+      if (!this.enabled) {
+        this.mousePointerId = null;
+        this.canvas.style.cursor = 'grab';
+        return;
+      }
+      const dx = e.clientX - this.mouseLastPos.x;
+      const dy = e.clientY - this.mouseLastPos.y;
+      this.mouseLastPos = { x: e.clientX, y: e.clientY };
+      const dist = Math.hypot(e.clientX - this.mouseDownPos.x, e.clientY - this.mouseDownPos.y);
+      if (dist > this.mouseMaxDist) this.mouseMaxDist = dist;
+
+      this.yaw -= dx * 0.0042;
+      this.pitch = Math.max(-0.75, Math.min(0.75, this.pitch - dy * 0.0036));
+    });
+
+    const endMouseDrag = (e) => {
+      if (e.pointerType === 'touch' || e.pointerId !== this.mousePointerId) return;
+      try {
+        if (this.canvas.hasPointerCapture?.(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Abaikan jika capture sudah dilepas
+      }
+      const wasClick = e.type === 'pointerup' && this.mouseMaxDist < 10;
+      this.mousePointerId = null;
+      this.canvas.style.cursor = 'grab';
+      this.lastPointerActionTime = performance.now();
+      if (wasClick && this.enabled) {
+        this.onTap(e.clientX, e.clientY);
+      }
+    };
+
+    this.canvas.addEventListener('pointerup', endMouseDrag);
+    this.canvas.addEventListener('pointercancel', endMouseDrag);
+
+    // Fallback uji cepat di PC (WASD + Panah + Klik sintetis)
     window.addEventListener('keydown', (e) => {
       const tag = e.target?.tagName;
       if (!this.enabled || tag === 'INPUT' || tag === 'TEXTAREA') return;
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
-    window.addEventListener('blur', () => this.keys.clear());
+    window.addEventListener('blur', () => {
+      this.keys.clear();
+      this.mousePointerId = null;
+      this.moveTouchId = null;
+      this.lookTouchId = null;
+      this.canvas.style.cursor = 'grab';
+    });
     this.canvas.addEventListener('click', (e) => {
-      if (this.enabled) this.onTap(e.clientX, e.clientY);
+      if (!this.enabled || e.pointerType === 'touch') return;
+      const now = performance.now();
+      // Cegah duplikasi atau onTap palsu setelah drag/touch yang sudah ditangani pointerup/touchend
+      if (now - this.lastPointerActionTime < 600 || now - this.lastTouchTapTime < 600) return;
+      this.onTap(e.clientX, e.clientY);
     });
   }
 
   update(dt) {
     if (!this.enabled) {
       if (this.keys.size > 0) this.keys.clear();
+      this.mousePointerId = null;
+      if (this.canvas.style.cursor !== 'default') this.canvas.style.cursor = 'default';
       return;
+    }
+    if (this.mousePointerId === null && this.canvas.style.cursor !== 'grab') {
+      this.canvas.style.cursor = 'grab';
     }
 
     if (this.keys.has('ArrowLeft')) this.yaw += 1.8 * dt;

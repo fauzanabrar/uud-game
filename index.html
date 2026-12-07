@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#e6e4de" />
+  <meta name="theme-color" content="#181512" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Istana UUD" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -15,31 +15,31 @@
 <body>
   <canvas id="canvas3d"></canvas>
 
-  <!-- HUD Atas Glassmorphism -->
+  <!-- HUD Melayang Minimalis (Dark Frosted Glassmorphism + Brushed Gold) -->
   <header id="hud-top">
-    <div class="hud-row-main">
-      <button id="btn-zones" class="hud-btn" type="button">Peta</button>
-      <div id="zone-meta">
-        <div id="zone-title">Memuat...</div>
-        <div id="zone-progress">0 / 0 Diperiksa</div>
-        <div id="zone-progress-bar" aria-hidden="true">
-          <div id="zone-progress-fill"></div>
+    <div class="hud-left">
+      <button id="btn-zones" class="hud-btn hud-pill-btn" type="button">Peta</button>
+      <div id="zone-meta" class="hud-zone-badge">
+        <span class="hud-zone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10h18"></path>
+            <path d="M5 10v8"></path>
+            <path d="M9.5 10v8"></path>
+            <path d="M14.5 10v8"></path>
+            <path d="M19 10v8"></path>
+            <path d="M2 20h20"></path>
+            <path d="M12 3L2 10h20L12 3z"></path>
+          </svg>
+        </span>
+        <div class="hud-zone-text">
+          <div id="zone-title">Memuat...</div>
+          <div class="hud-zone-sub">
+            <div id="zone-progress">0 / 0 Diperiksa</div>
+            <div id="zone-progress-bar" aria-hidden="true">
+              <div id="zone-progress-fill"></div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="hud-actions-right">
-        <button id="btn-audio" class="hud-icon-btn" type="button" aria-label="Matikan atau nyalakan suara" aria-pressed="false">
-          <svg id="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-        </button>
-        <button id="btn-reset-pos" class="hud-btn" type="button">Awal</button>
       </div>
     </div>
 
@@ -47,6 +47,27 @@
       <button id="btn-mode-explore" class="mode-btn active" type="button">Eksplorasi</button>
       <button id="btn-mode-patrol" class="mode-btn" type="button">Patroli</button>
       <button id="btn-mode-twk" class="mode-btn" type="button">Kasus TWK</button>
+    </div>
+
+    <div class="hud-actions-right">
+      <button id="btn-audio" class="hud-icon-btn" type="button" aria-label="Matikan atau nyalakan suara" aria-pressed="false" title="Audio">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+      <button id="btn-reset-pos" class="hud-icon-btn" type="button" aria-label="Kembali ke posisi awal" title="Reset Posisi">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -76,11 +97,13 @@
 
   <!-- Radar Minimap 2D -->
   <aside id="minimap-wrap" aria-label="Radar Ruangan">
-    <div class="minimap-label">RADAR</div>
     <canvas id="minimap"></canvas>
   </aside>
 
-  <!-- Titik Bidik Tengah & Pill Label Bidikan -->
+  <!-- Layer Label 3D Melayang di Atas Podium -->
+  <div id="podium-labels" aria-hidden="true"></div>
+
+  <!-- Titik Bidik Tengah & Kartu Label Fallback -->
   <div id="reticle"></div>
   <div id="reticle-label" class="hidden"></div>
 
@@ -101,51 +124,58 @@
     </div>
   </div>
 
-  <!-- Panel Detail Benda & Uji Patroli (Bottom Sheet) -->
+  <!-- Modal Detail Benda, Uji Patroli & Hasil Kasus TWK -->
   <section id="bottom-sheet" class="sheet" aria-hidden="true">
-    <div class="sheet-handle" id="sheet-handle" aria-hidden="true">
-      <span></span>
-    </div>
-    <div class="sheet-header">
-      <div>
-        <span id="sheet-badge" class="badge"></span>
-        <h2 id="sheet-title"></h2>
+    <div class="sheet-card">
+      <div class="sheet-handle" id="sheet-handle" aria-hidden="true">
+        <span></span>
       </div>
-      <button id="btn-close-sheet" type="button">Tutup</button>
-    </div>
-
-    <!-- Konten Mode Eksplorasi -->
-    <div id="explore-panel" class="sheet-panel">
-      <div class="sheet-tabs">
-        <button class="tab-btn active" data-tab="visual">Makna Visual</button>
-        <button class="tab-btn" data-tab="text">Ringkasan &amp; Teks</button>
-        <button class="tab-btn" data-tab="twk">Poin TWK</button>
+      <div class="sheet-header">
+        <div class="sheet-header-main">
+          <span id="sheet-badge" class="badge"></span>
+          <h2 id="sheet-title"></h2>
+        </div>
+        <button id="btn-close-sheet" class="modal-close-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
-      <div class="sheet-body" id="sheet-body">
-        <div id="tab-visual" class="tab-pane active"></div>
-        <div id="tab-text" class="tab-pane"></div>
-        <div id="tab-twk" class="tab-pane"></div>
+      <!-- Konten Mode Eksplorasi -->
+      <div id="explore-panel" class="sheet-panel">
+        <div class="sheet-tabs">
+          <button class="tab-btn active" data-tab="visual">Makna Visual</button>
+          <button class="tab-btn" data-tab="text">Ringkasan &amp; Teks</button>
+          <button class="tab-btn" data-tab="twk">Poin TWK</button>
+        </div>
+
+        <div class="sheet-body" id="sheet-body">
+          <div id="tab-visual" class="tab-pane active"></div>
+          <div id="tab-text" class="tab-pane"></div>
+          <div id="tab-twk" class="tab-pane"></div>
+        </div>
+
+        <div class="sheet-footer">
+          <button id="btn-mark-done" type="button">Tandai Sudah Dipelajari</button>
+        </div>
       </div>
 
-      <div class="sheet-footer">
-        <button id="btn-mark-done" type="button">Tandai Sudah Dipelajari</button>
+      <!-- Konten Mode Patroli (Kuis 2 Langkah) -->
+      <div id="patrol-panel" class="sheet-panel hidden">
+        <div id="patrol-step-label" class="patrol-step-pill"></div>
+        <div class="sheet-body" id="patrol-body"></div>
+        <div id="patrol-feedback" class="patrol-feedback hidden"></div>
+        <div id="patrol-footer" class="patrol-footer"></div>
       </div>
-    </div>
 
-    <!-- Konten Mode Patroli (Kuis 2 Langkah) -->
-    <div id="patrol-panel" class="sheet-panel hidden">
-      <div id="patrol-step-label" class="patrol-step-pill"></div>
-      <div class="sheet-body" id="patrol-body"></div>
-      <div id="patrol-feedback" class="patrol-feedback hidden"></div>
-      <div id="patrol-footer" class="patrol-footer"></div>
-    </div>
-
-    <!-- Konten Mode Kasus TWK (Hasil & Ringkasan Sesi) -->
-    <div id="twk-panel" class="sheet-panel hidden">
-      <div id="twk-result-pill" class="patrol-step-pill"></div>
-      <div class="sheet-body" id="twk-body"></div>
-      <div id="twk-footer" class="patrol-footer"></div>
+      <!-- Konten Mode Kasus TWK (Hasil & Ringkasan Sesi) -->
+      <div id="twk-panel" class="sheet-panel hidden">
+        <div id="twk-result-pill" class="patrol-step-pill"></div>
+        <div class="sheet-body" id="twk-body"></div>
+        <div id="twk-footer" class="patrol-footer"></div>
+      </div>
     </div>
   </section>
 
@@ -153,11 +183,16 @@
   <div id="twk-setup-modal" class="modal" aria-hidden="true">
     <div class="modal-card">
       <div class="sheet-header">
-        <div>
+        <div class="sheet-header-main">
           <span class="badge">Simulasi SKD CPNS</span>
           <h3>Mode Kasus TWK</h3>
         </div>
-        <button id="btn-close-twk-setup" type="button">Tutup</button>
+        <button id="btn-close-twk-setup" class="modal-close-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
       <div id="twk-setup-history" class="twk-setup-history hidden"></div>
       <div class="twk-setup-section">
@@ -214,14 +249,19 @@
   <div id="zone-modal" class="modal" aria-hidden="true">
     <div class="modal-card zone-modal-card">
       <div class="sheet-header">
-        <div>
+        <div class="sheet-header-main">
           <div class="zone-header-badges">
             <span class="badge">Navigasi Istana</span>
             <span id="zone-online-badge" class="zone-online-badge">Siap Offline</span>
           </div>
           <h3>Pilih Ruangan Istana</h3>
         </div>
-        <button id="btn-close-modal" type="button">Tutup</button>
+        <button id="btn-close-modal" class="modal-close-btn" type="button" aria-label="Tutup">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <!-- Ringkasan Progres Global -->

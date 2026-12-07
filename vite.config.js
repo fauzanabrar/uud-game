@@ -10,7 +10,7 @@ export default defineConfig({
         short_name: 'Istana UUD',
         description: 'Game 3D Memory Palace untuk menghafal UUD NRI 1945 dan latihan TWK CPNS',
         display: 'standalone',
-        orientation: 'portrait',
+        orientation: 'any',
         start_url: '/',
         theme_color: '#e6e4de',
         background_color: '#e6e4de',

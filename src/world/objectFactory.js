@@ -1,12 +1,151 @@
 import * as THREE from 'three';
 
+const WARM_IVORY = new THREE.Color('#efe7d8');
+const PARTICLE_TEXTURE_CACHE = { tex: null };
+
+function getGoldenParticleTexture() {
+  if (PARTICLE_TEXTURE_CACHE.tex) return PARTICLE_TEXTURE_CACHE.tex;
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+  grad.addColorStop(0, 'rgba(255, 252, 232, 1)');
+  grad.addColorStop(0.38, 'rgba(253, 224, 138, 0.85)');
+  grad.addColorStop(0.75, 'rgba(245, 180, 66, 0.25)');
+  grad.addColorStop(1, 'rgba(245, 165, 45, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 32, 32);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData.isCachedShared = true;
+  PARTICLE_TEXTURE_CACHE.tex = tex;
+  return tex;
+}
+
+function createGoldenParticleAura(count = 7) {
+  const positions = new Float32Array(count * 3);
+  const seeds = [];
+
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (i % 2) * 0.35;
+    const radius = 0.36 + (i % 3) * 0.085;
+    const baseY = -0.22 + ((i * 0.19) % 0.62);
+    seeds.push({
+      angle,
+      radius,
+      baseY,
+      speed: 0.42 + (i % 3) * 0.14,
+      bobAmp: 0.045 + (i % 2) * 0.025,
+      phase: i * 1.15
+    });
+    positions[i * 3] = Math.cos(angle) * radius;
+    positions[i * 3 + 1] = baseY;
+    positions[i * 3 + 2] = Math.sin(angle) * radius;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+  const mat = new THREE.PointsMaterial({
+    color: '#fde68a',
+    map: getGoldenParticleTexture(),
+    size: 0.085,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const points = new THREE.Points(geo, mat);
+  points.visible = false;
+  points.frustumCulled = false;
+
+  return {
+    points,
+    material: mat,
+    update(time, activeAlpha = 0) {
+      if (activeAlpha <= 0.02) {
+        points.visible = false;
+        return;
+      }
+      points.visible = true;
+      mat.opacity = activeAlpha * (0.76 + 0.18 * Math.sin(time * 2.4));
+
+      const attr = geo.attributes.position;
+      for (let i = 0; i < count; i++) {
+        const s = seeds[i];
+        const ang = s.angle + time * s.speed * 0.35;
+        const r = s.radius + Math.sin(time * 1.1 + s.phase) * 0.03;
+        const drift = ((time * 0.11 + s.phase * 0.17) % 1) * 0.24 - 0.12;
+        attr.setXYZ(
+          i,
+          Math.cos(ang) * r,
+          s.baseY + drift + Math.sin(time * 1.7 + s.phase) * s.bobAmp,
+          Math.sin(ang) * r
+        );
+      }
+      attr.needsUpdate = true;
+    }
+  };
+}
+
+function harmonizeColor(hexOrColor) {
+  const c = new THREE.Color(hexOrColor);
+  const hsl = { h: 0, s: 0, l: 0 };
+  c.getHSL(hsl);
+
+  const isGoldHue = hsl.h >= 0.075 && hsl.h <= 0.145 && hsl.s > 0.45 && hsl.l >= 0.35;
+  if (isGoldHue) {
+    c.setHSL(
+      THREE.MathUtils.lerp(hsl.h, 0.108, 0.35),
+      Math.min(hsl.s, 0.72),
+      THREE.MathUtils.clamp(hsl.l, 0.44, 0.64)
+    );
+    return { color: c, isGold: true };
+  }
+
+  if (hsl.s < 0.12 && hsl.l > 0.88) {
+    c.lerp(WARM_IVORY, 0.42);
+    return { color: c, isGold: false };
+  }
+
+  if (hsl.s > 0.68) {
+    c.setHSL(hsl.h, 0.66, hsl.l);
+    c.lerp(WARM_IVORY, 0.1);
+  } else if (hsl.s > 0.35) {
+    c.lerp(WARM_IVORY, 0.06);
+  }
+  return { color: c, isGold: false };
+}
+
 function stdMat(color, emissive = '#000000', intensity = 0.1, roughness = 0.44, metalness = 0.12) {
+  const { color: tunedColor, isGold } = harmonizeColor(color);
+  const tunedEmissive = new THREE.Color(emissive);
+  if (intensity > 0 && tunedEmissive.getHex() !== 0) {
+    const eHsl = { h: 0, s: 0, l: 0 };
+    tunedEmissive.getHSL(eHsl);
+    tunedEmissive.setHSL(eHsl.h, Math.min(eHsl.s, 0.6), Math.min(eHsl.l, 0.52));
+  }
+
+  const finalRoughness = isGold
+    ? THREE.MathUtils.clamp(roughness * 0.76, 0.26, 0.36)
+    : THREE.MathUtils.clamp(roughness + 0.06, 0.36, 0.68);
+  const finalMetalness = isGold
+    ? Math.max(metalness, 0.56)
+    : THREE.MathUtils.clamp(metalness, 0.05, 0.24);
+  const finalIntensity = intensity >= 0.28
+    ? Math.min(intensity * 0.82, 0.28)
+    : Math.min(intensity * 0.72, 0.16);
+
   return new THREE.MeshStandardMaterial({
-    color,
-    emissive,
-    emissiveIntensity: intensity,
-    roughness,
-    metalness,
+    color: tunedColor,
+    emissive: tunedEmissive,
+    emissiveIntensity: finalIntensity,
+    roughness: finalRoughness,
+    metalness: finalMetalness,
     flatShading: true
   });
 }
@@ -3236,21 +3375,67 @@ const BUILDERS = {
   }
 };
 
+const AIRBORNE_TYPES = new Set([
+  'broken_chain',
+  'twin_assembly',
+  'inauguration_sash',
+  'five_year_dial',
+  'ky_ethics_shield',
+  'honor_medals',
+  'non_derogable_diamond'
+]);
+
+function normalizeObjectSeating(innerGroup, animateFn, type) {
+  let minY = Infinity;
+  const box = new THREE.Box3();
+  const sampleTimes = [0, 0.8, 1.6, 2.4];
+  for (let i = 0; i < sampleTimes.length; i++) {
+    animateFn(sampleTimes[i]);
+    innerGroup.updateMatrixWorld(true);
+    box.setFromObject(innerGroup);
+    if (Number.isFinite(box.min.y) && box.min.y < minY) {
+      minY = box.min.y;
+    }
+  }
+  animateFn(0);
+
+  const outer = new THREE.Group();
+  if (Number.isFinite(minY)) {
+    const targetMinY = AIRBORNE_TYPES.has(type) ? -0.35 : -0.57;
+    innerGroup.position.y += targetMinY - minY;
+  }
+  outer.add(innerGroup);
+  return outer;
+}
+
 export function createMnemonicMesh(type, accentColor) {
   const builder = BUILDERS[type];
-  if (builder) return builder(accentColor);
+  const particles = createGoldenParticleAura(7);
 
-  const group = new THREE.Group();
+  if (builder) {
+    const built = builder(accentColor);
+    const group = normalizeObjectSeating(built.group, built.animate, type);
+    return {
+      group,
+      animate: built.animate,
+      particles
+    };
+  }
+
+  const inner = new THREE.Group();
   const crystal = new THREE.Mesh(
     new THREE.OctahedronGeometry(0.36, 0),
     stdMat(accentColor, accentColor, 0.16)
   );
-  group.add(crystal);
+  inner.add(crystal);
+  const animate = (t) => {
+    crystal.rotation.y = t * 1.1;
+    crystal.position.y = Math.sin(t * 2.2) * 0.08;
+  };
+  const group = normalizeObjectSeating(inner, animate, type);
   return {
     group,
-    animate(t) {
-      crystal.rotation.y = t * 1.1;
-      crystal.position.y = Math.sin(t * 2.2) * 0.08;
-    }
+    animate,
+    particles
   };
 }

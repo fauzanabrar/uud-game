@@ -178,18 +178,19 @@ const ZONE_UI_ACCENTS = {
 
 function applyZoneCssTheme(zone) {
   const palette = ZONE_UI_ACCENTS[zone.id] || {
-    accent: zone.room.accentColor || '#f59e0b',
-    ink: '#0f172a',
-    soft: 'rgba(59, 130, 246, 0.12)',
-    border: 'rgba(59, 130, 246, 0.38)',
-    fg: '#ffffff'
+    accent: zone.room.accentColor || '#f5c66b',
+    ink: '#f5c66b',
+    soft: 'rgba(245, 198, 107, 0.14)',
+    border: 'rgba(245, 198, 107, 0.36)',
+    fg: '#181512'
   };
   const rootStyle = document.documentElement.style;
-  rootStyle.setProperty('--zone-accent', palette.accent);
-  rootStyle.setProperty('--zone-accent-ink', palette.ink);
-  rootStyle.setProperty('--zone-accent-soft', palette.soft);
-  rootStyle.setProperty('--zone-accent-border', palette.border);
-  rootStyle.setProperty('--zone-accent-fg', palette.fg);
+  rootStyle.setProperty('--zone-room-accent', palette.accent);
+  rootStyle.setProperty('--zone-accent', '#f5c66b');
+  rootStyle.setProperty('--zone-accent-ink', '#f5c66b');
+  rootStyle.setProperty('--zone-accent-soft', 'rgba(245, 198, 107, 0.14)');
+  rootStyle.setProperty('--zone-accent-border', 'rgba(245, 198, 107, 0.38)');
+  rootStyle.setProperty('--zone-accent-fg', '#181512');
 }
 
 const canvas = document.getElementById('canvas3d');
@@ -197,13 +198,14 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#e0f2fe');
+scene.background = new THREE.Color('#f5efe4');
 
-// FOV 80° agar pandangan horizontal tetap luas di layar portrait
-const camera = new THREE.PerspectiveCamera(80, window.innerWidth / window.innerHeight, 0.1, 45);
+// FOV 80° untuk potret agar luas horizontal terjaga, 62° untuk lanskap 16:9
+const initialFov = window.innerHeight > window.innerWidth ? 80 : 62;
+const camera = new THREE.PerspectiveCamera(initialFov, window.innerWidth / window.innerHeight, 0.1, 55);
 const roomBuilder = new RoomBuilder(scene);
 const raycaster = new THREE.Raycaster();
 
@@ -256,6 +258,7 @@ const ui = {
   btnModeTwk: document.getElementById('btn-mode-twk'),
   toast: document.getElementById('toast'),
   minimap: document.getElementById('minimap'),
+  podiumLabels: document.getElementById('podium-labels'),
   reticle: document.getElementById('reticle'),
   reticleLabel: document.getElementById('reticle-label'),
   btnAction: document.getElementById('btn-action'),
@@ -331,13 +334,12 @@ const ui = {
 };
 
 const minimapCtx = ui.minimap.getContext('2d');
-const MINIMAP_CSS_W = 84;
-const MINIMAP_CSS_H = 104;
+const MINIMAP_CSS_SIZE = 78;
 
 function resizeMinimap() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  ui.minimap.width = MINIMAP_CSS_W * dpr;
-  ui.minimap.height = MINIMAP_CSS_H * dpr;
+  ui.minimap.width = MINIMAP_CSS_SIZE * dpr;
+  ui.minimap.height = MINIMAP_CSS_SIZE * dpr;
   minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 resizeMinimap();
@@ -363,11 +365,22 @@ syncAudioButtonUI();
 
 function drawMinimap() {
   const ctx = minimapCtx;
-  const w = MINIMAP_CSS_W;
-  const h = MINIMAP_CSS_H;
-  const pad = 8;
+  const w = MINIMAP_CSS_SIZE;
+  const h = MINIMAP_CSS_SIZE;
+  const pad = 7;
 
   ctx.clearRect(0, 0, w, h);
+
+  // Lingkaran radar kaca gelap transparan
+  const cx = w / 2;
+  const cy = h / 2;
+  ctx.strokeStyle = 'rgba(245, 198, 107, 0.14)';
+  ctx.lineWidth = 1;
+  [14, 26, 36].forEach((r) => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  });
 
   const rw = activeZone.room.width;
   const rd = activeZone.room.depth;
@@ -380,11 +393,11 @@ function drawMinimap() {
   const toMapX = (wx) => ox + (wx + rw / 2) * scale;
   const toMapY = (wz) => oy + (wz + rd / 2) * scale;
 
-  // Latar denah ruangan tema terang
-  ctx.fillStyle = 'rgba(241, 245, 249, 0.94)';
+  // Denah ruangan gelap transparan dengan garis emas halus
+  ctx.fillStyle = 'rgba(24, 21, 18, 0.36)';
   ctx.fillRect(ox, oy, drawW, drawH);
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = 'rgba(245, 198, 107, 0.28)';
+  ctx.lineWidth = 1.1;
   ctx.strokeRect(ox, oy, drawW, drawH);
 
   // Jalur urutan hanya tampil saat Mode Eksplorasi
@@ -393,53 +406,59 @@ function drawMinimap() {
     ctx.moveTo(toMapX(activeZone.spawn.x), toMapY(activeZone.spawn.z));
     activeZone.loci.forEach((l) => ctx.lineTo(toMapX(l.position[0]), toMapY(l.position[2])));
     ctx.lineTo(toMapX(activeZone.portal.x), toMapY(activeZone.portal.z));
-    ctx.strokeStyle = activeZone.room.accentColor;
-    ctx.globalAlpha = 0.55;
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(245, 198, 107, 0.36)';
+    ctx.lineWidth = 1.3;
     ctx.stroke();
-    ctx.globalAlpha = 1;
   }
 
   // Penanda Portal
   const px = toMapX(activeZone.portal.x);
   const py = toMapY(activeZone.portal.z);
-  ctx.fillStyle = focusedTarget?.kind === 'portal' ? '#10b981' : '#059669';
-  ctx.fillRect(px - 6, py - 2.5, 12, 5);
+  ctx.fillStyle = focusedTarget?.kind === 'portal' ? '#6ee7b7' : '#34d399';
+  ctx.fillRect(px - 5.5, py - 2, 11, 4);
 
   const patrolSolved = getPatrolSolvedSet();
 
-  // Titik Podium Loci
+  // Titik Lokus Bercahaya
   activeZone.loci.forEach((locus) => {
     const lx = toMapX(locus.position[0]);
     const ly = toMapY(locus.position[2]);
     const isFocused = focusedTarget?.kind === 'locus' && focusedTarget.locus.id === locus.id;
 
+    let dotColor = '#f5c66b';
+    if (activeMode === 'patrol') {
+      dotColor = patrolSolved.has(locus.id) ? '#34d399' : '#e8b95b';
+    } else if (activeMode === 'twk') {
+      dotColor = twkState.session?.revealedLocusIds.has(locus.id) ? '#34d399' : '#f5c66b';
+    } else {
+      const status = getLocusStatus(locus.id);
+      if (status === 'fresh') dotColor = '#34d399';
+      else if (status === 'due') dotColor = '#fb923c';
+    }
+
+    // Halo cahaya halus
+    ctx.beginPath();
+    ctx.arc(lx, ly, isFocused ? 6.5 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = dotColor;
+    ctx.globalAlpha = isFocused ? 0.34 : 0.2;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
     if (isFocused) {
       ctx.beginPath();
-      ctx.arc(lx, ly, 6, 0, Math.PI * 2);
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1.6;
+      ctx.arc(lx, ly, 5.4, 0, Math.PI * 2);
+      ctx.strokeStyle = '#faf6ee';
+      ctx.lineWidth = 1.3;
       ctx.stroke();
     }
 
-    let dotColor = '#3b82f6';
-    if (activeMode === 'patrol') {
-      dotColor = patrolSolved.has(locus.id) ? '#10b981' : '#8b5cf6';
-    } else if (activeMode === 'twk') {
-      dotColor = twkState.session?.revealedLocusIds.has(locus.id) ? '#10b981' : '#3b82f6';
-    } else {
-      const status = getLocusStatus(locus.id);
-      if (status === 'fresh') dotColor = '#10b981';
-      else if (status === 'due') dotColor = '#f97316';
-    }
-
     ctx.beginPath();
-    ctx.arc(lx, ly, 3.6, 0, Math.PI * 2);
+    ctx.arc(lx, ly, 2.7, 0, Math.PI * 2);
     ctx.fillStyle = dotColor;
     ctx.fill();
   });
 
-  // Posisi & Arah Pandang Pemain
+  // Posisi & Kerucut Arah Pandang Pemain (Emas Hangat)
   const ux = toMapX(camera.position.x);
   const uy = toMapY(camera.position.z);
   const fx = -Math.sin(controls.yaw);
@@ -449,22 +468,27 @@ function drawMinimap() {
 
   ctx.beginPath();
   ctx.moveTo(ux, uy);
-  ctx.lineTo(ux + (fx * 14 - rx * 8), uy + (fy * 14 - ry * 8));
-  ctx.lineTo(ux + (fx * 14 + rx * 8), uy + (fy * 14 + ry * 8));
+  ctx.lineTo(ux + (fx * 18 - rx * 11), uy + (fy * 18 - ry * 11));
+  ctx.lineTo(ux + (fx * 18 + rx * 11), uy + (fy * 18 + ry * 11));
   ctx.closePath();
-  ctx.fillStyle = 'rgba(37, 99, 235, 0.16)';
+  ctx.fillStyle = 'rgba(245, 198, 107, 0.24)';
   ctx.fill();
 
   ctx.beginPath();
-  ctx.moveTo(ux + fx * 6.5, uy + fy * 6.5);
-  ctx.lineTo(ux - fx * 3.5 + rx * 4, uy - fy * 3.5 + ry * 4);
-  ctx.lineTo(ux - fx * 2, uy - fy * 2);
-  ctx.lineTo(ux - fx * 3.5 - rx * 4, uy - fy * 3.5 - ry * 4);
-  ctx.closePath();
-  ctx.fillStyle = '#0f172a';
+  ctx.arc(ux, uy, 4.6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(245, 198, 107, 0.32)';
   ctx.fill();
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1;
+
+  ctx.beginPath();
+  ctx.moveTo(ux + fx * 5.8, uy + fy * 5.8);
+  ctx.lineTo(ux - fx * 3 + rx * 3.5, uy - fy * 3 + ry * 3.5);
+  ctx.lineTo(ux - fx * 1.8, uy - fy * 1.8);
+  ctx.lineTo(ux - fx * 3 - rx * 3.5, uy - fy * 3 - ry * 3.5);
+  ctx.closePath();
+  ctx.fillStyle = '#f5c66b';
+  ctx.fill();
+  ctx.strokeStyle = '#faf6ee';
+  ctx.lineWidth = 0.9;
   ctx.stroke();
 }
 
@@ -532,7 +556,7 @@ function syncTwkCard() {
 }
 
 function updateProgressHUD() {
-  ui.zoneTitle.textContent = activeZone.title;
+  ui.zoneTitle.textContent = activeZone.title.replace(/:\s*/, ' • ');
 
   if (activeMode === 'patrol') {
     const total = activeZone.loci.length;
@@ -570,6 +594,151 @@ function updateProgressHUD() {
   ui.zoneProgressFill.style.width = `${pct}%`;
 }
 
+const podiumLabelEntries = new Map();
+const labelProjVec = new THREE.Vector3();
+let lastReticleLabelKey = '';
+
+function setReticleLabel(codeText, titleText = '') {
+  const key = `${codeText}\0${titleText}`;
+  if (lastReticleLabelKey === key) return;
+  lastReticleLabelKey = key;
+
+  const codeEl = document.createElement('span');
+  codeEl.className = 'reticle-label-code';
+  codeEl.textContent = codeText;
+
+  if (titleText) {
+    const titleEl = document.createElement('span');
+    titleEl.className = 'reticle-label-title';
+    titleEl.textContent = titleText;
+    ui.reticleLabel.replaceChildren(codeEl, titleEl);
+  } else {
+    ui.reticleLabel.replaceChildren(codeEl);
+  }
+}
+
+function rebuildPodiumLabels(zone) {
+  podiumLabelEntries.clear();
+  if (!ui.podiumLabels) return;
+  ui.podiumLabels.replaceChildren();
+
+  zone.loci.forEach((locus) => {
+    const el = document.createElement('div');
+    el.className = 'podium-label hidden';
+
+    const codeEl = document.createElement('div');
+    codeEl.className = 'podium-label-code';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'podium-label-title';
+
+    el.append(codeEl, titleEl);
+    ui.podiumLabels.appendChild(el);
+    podiumLabelEntries.set(locus.id, { locus, el, codeEl, titleEl, lastKey: '' });
+  });
+
+  syncPodiumLabelContents();
+}
+
+function syncPodiumLabelContents() {
+  const patrolSolved = getPatrolSolvedSet();
+  podiumLabelEntries.forEach((entry) => {
+    const { locus, el, codeEl, titleEl } = entry;
+    const isPatrolMystery = activeMode === 'patrol' && !patrolSolved.has(locus.id);
+    const isTwkMystery = activeMode === 'twk' && !twkState.session?.revealedLocusIds.has(locus.id);
+    const isMystery = isPatrolMystery || isTwkMystery;
+
+    const codeText = isMystery ? '???' : locus.code;
+    const titleText = isPatrolMystery
+      ? 'Objek Misterius'
+      : isTwkMystery
+        ? 'Kandidat Jawaban'
+        : locus.title;
+
+    const cacheKey = `${isMystery ? '1' : '0'}|${codeText}|${titleText}`;
+    if (entry.lastKey !== cacheKey) {
+      entry.lastKey = cacheKey;
+      codeEl.textContent = codeText;
+      titleEl.textContent = titleText;
+      el.classList.toggle('is-mystery', isMystery);
+    }
+  });
+}
+
+function updatePodiumLabelsProjection() {
+  if (podiumLabelEntries.size === 0) return false;
+  if (!controls.enabled) {
+    podiumLabelEntries.forEach((entry) => entry.el.classList.add('hidden'));
+    return false;
+  }
+
+  camera.updateMatrixWorld();
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const topSafeY = vw < 860 ? 114 : 84;
+  const bottomSafeY = vh - 78;
+  const focusedLocusId = focusedTarget?.kind === 'locus' ? focusedTarget.locus.id : null;
+  const candidates = [];
+
+  podiumLabelEntries.forEach((entry) => {
+    const { locus, el } = entry;
+    const [lx, , lz] = locus.position;
+    const dist = Math.hypot(lx - camera.position.x, lz - camera.position.z);
+    const isFocused = locus.id === focusedLocusId;
+
+    if (dist > 9.5 && !isFocused) {
+      el.classList.add('hidden');
+      return;
+    }
+
+    labelProjVec.set(lx, 2.48, lz).project(camera);
+    if (labelProjVec.z >= 1 || labelProjVec.z < -1) {
+      el.classList.add('hidden');
+      return;
+    }
+
+    const sx = (labelProjVec.x * 0.5 + 0.5) * vw;
+    const sy = (-labelProjVec.y * 0.5 + 0.5) * vh;
+
+    if (sx < 44 || sx > vw - 44 || sy < topSafeY || sy > bottomSafeY) {
+      el.classList.add('hidden');
+      return;
+    }
+
+    candidates.push({ entry, dist, isFocused, sx, sy });
+  });
+
+  candidates.sort((a, b) => {
+    if (a.isFocused !== b.isFocused) return a.isFocused ? -1 : 1;
+    return a.dist - b.dist;
+  });
+
+  const maxVisible = 3;
+  const visibleIds = new Set(candidates.slice(0, maxVisible).map((c) => c.entry.locus.id));
+  let focusedVisible = false;
+
+  podiumLabelEntries.forEach((entry) => {
+    if (!visibleIds.has(entry.locus.id)) {
+      entry.el.classList.add('hidden');
+      entry.el.classList.remove('is-focused');
+    }
+  });
+
+  candidates.slice(0, maxVisible).forEach(({ entry, dist, isFocused, sx, sy }) => {
+    const { el, locus } = entry;
+    if (isFocused) focusedVisible = true;
+    const scale = THREE.MathUtils.clamp(1.04 - dist * 0.032, 0.8, 1.02);
+    const opacity = isFocused ? 1 : THREE.MathUtils.clamp(1.3 - dist / 8.8, 0.45, 0.96);
+
+    el.classList.toggle('is-focused', isFocused);
+    el.classList.remove('hidden');
+    el.style.opacity = opacity.toFixed(2);
+    el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%) scale(${scale.toFixed(3)})`;
+  });
+
+  return focusedVisible;
+}
+
 function syncRoomModeVisuals(immediateFog = false) {
   roomBuilder.applyModeState({
     mode: activeMode,
@@ -578,6 +747,7 @@ function syncRoomModeVisuals(immediateFog = false) {
     getLocusStatus,
     immediateFog
   });
+  syncPodiumLabelContents();
 }
 
 function setMode(nextMode) {
@@ -765,15 +935,16 @@ function buildExploreVisualAndTwk(locus) {
   ui.tabTwk.replaceChildren(twkP, srsInfo);
 }
 
-function setPatrolFeedback(message = '', isSuccess = false) {
+function setPatrolFeedback(message = '', isSuccess = false, variant = '') {
   if (!message) {
     ui.patrolFeedback.textContent = '';
     ui.patrolFeedback.classList.add('hidden');
-    ui.patrolFeedback.classList.remove('is-success');
+    ui.patrolFeedback.classList.remove('is-success', 'is-hint');
     return;
   }
   ui.patrolFeedback.textContent = message;
   ui.patrolFeedback.classList.toggle('is-success', isSuccess);
+  ui.patrolFeedback.classList.toggle('is-hint', variant === 'hint');
   ui.patrolFeedback.classList.remove('hidden');
 }
 
@@ -811,8 +982,6 @@ function startPatrolQuiz(locus) {
       btn.addEventListener('click', () => {
         if (opt.isCorrect) {
           soundFX.playCorrect();
-          ui.sheetBadge.textContent = `${locus.code} • Teridentifikasi ✓`;
-          ui.sheetTitle.textContent = locus.title;
           showStep2();
         } else {
           hadMistake = true;
@@ -835,23 +1004,22 @@ function startPatrolQuiz(locus) {
     const rec = getLocusRecord(locus.id);
     const cloze = buildPatrolCloze(locus, ALL_LOCI, rec.level);
 
-    const verseInfo = cloze.verseLabel ? ` — ${locus.code} ${cloze.verseLabel}` : '';
-    const detailInfo = cloze.useInitialHint
-      ? `Level ${rec.level} • Huruf Awal`
-      : `${cloze.blanks.length} Rumpang`;
-    ui.patrolStepLabel.textContent = `Langkah 2 dari 2 • Uji Verbatim${verseInfo} (${detailInfo})`;
+    ui.sheetBadge.textContent = `Patroli • Level ${rec.level}`;
+    ui.sheetTitle.textContent = `${locus.code} — ${locus.title}`;
+
+    const stepParts = ['Langkah 2 dari 2'];
+    if (cloze.verseLabel) stepParts.push(cloze.verseLabel);
+    stepParts.push(cloze.useInitialHint ? 'Petunjuk Huruf Awal' : `${cloze.blanks.length} Rumpang`);
+    ui.patrolStepLabel.textContent = stepParts.join(' • ');
     setPatrolFeedback('');
 
     const selections = new Array(cloze.blanks.length).fill(null); // { bankId, word }
     let activeSlot = 0;
     let verifiedDone = false;
-
-    const prompt = document.createElement('p');
-    prompt.className = 'patrol-prompt';
-    prompt.textContent = 'Ketuk kata di bawah secara berurutan untuk melengkapi bunyi naskah resmi:';
+    let visualHintShown = false;
 
     const box = document.createElement('div');
-    box.className = 'verbatim-box';
+    box.className = 'verbatim-box patrol-verbatim-box';
 
     const blankButtons = [];
     cloze.tokens.forEach((tok) => {
@@ -869,6 +1037,8 @@ function startPatrolQuiz(locus) {
         if (selections[bIdx]) {
           selections[bIdx] = null;
           activeSlot = bIdx;
+          visualHintShown = false;
+          btnVisualHint.classList.remove('is-active');
           soundFX.playInspect();
           setPatrolFeedback('');
           syncClozeUI();
@@ -880,6 +1050,10 @@ function startPatrolQuiz(locus) {
       blankButtons[bIdx] = blankBtn;
       box.appendChild(blankBtn);
     });
+
+    const bankLabel = document.createElement('div');
+    bankLabel.className = 'patrol-bank-label';
+    bankLabel.textContent = 'Pilih Kata Pengisi:';
 
     const bankWrap = document.createElement('div');
     bankWrap.className = 'word-bank';
@@ -896,6 +1070,8 @@ function startPatrolQuiz(locus) {
         if (targetIdx === -1) return;
 
         selections[targetIdx] = item;
+        visualHintShown = false;
+        btnVisualHint.classList.remove('is-active');
         soundFX.playInspect();
         setPatrolFeedback('');
 
@@ -907,22 +1083,26 @@ function startPatrolQuiz(locus) {
       bankWrap.appendChild(chip);
     });
 
-    const btnReset = document.createElement('button');
-    btnReset.type = 'button';
-    btnReset.className = 'patrol-btn-secondary';
-    btnReset.textContent = 'Reset Pilihan';
-    btnReset.addEventListener('click', () => {
+    const btnVisualHint = document.createElement('button');
+    btnVisualHint.type = 'button';
+    btnVisualHint.className = 'patrol-btn-secondary';
+    btnVisualHint.textContent = 'Petunjuk Visual';
+    btnVisualHint.addEventListener('click', () => {
       if (verifiedDone) return;
-      selections.fill(null);
-      activeSlot = 0;
-      setPatrolFeedback('');
-      syncClozeUI();
+      visualHintShown = !visualHintShown;
+      btnVisualHint.classList.toggle('is-active', visualHintShown);
+      soundFX.playInspect();
+      if (visualHintShown) {
+        setPatrolFeedback(`Petunjuk Visual: ${locus.visualMeaning}`, false, 'hint');
+      } else {
+        setPatrolFeedback('');
+      }
     });
 
     const btnCheck = document.createElement('button');
     btnCheck.type = 'button';
     btnCheck.className = 'patrol-btn-primary';
-    btnCheck.textContent = 'Periksa Hafalan';
+    btnCheck.textContent = 'Periksa Jawaban';
     btnCheck.addEventListener('click', () => {
       if (verifiedDone) {
         closeSheet();
@@ -944,8 +1124,10 @@ function startPatrolQuiz(locus) {
 
       if (hasError) {
         hadMistake = true;
+        visualHintShown = false;
+        btnVisualHint.classList.remove('is-active');
         soundFX.playWrong();
-        setPatrolFeedback('Ada isian yang belum tepat (berwarna merah). Ketuk kotak merah untuk mengganti atau tekan Reset.');
+        setPatrolFeedback('Ada isian yang belum tepat (berwarna merah). Ketuk kotak merah untuk mengganti dengan kata lain.');
         return;
       }
 
@@ -972,7 +1154,7 @@ function startPatrolQuiz(locus) {
         : `Lolos patroli! Karena sempat keliru, level SRS disesuaikan ke ${updatedRec.level}/5 untuk pengulangan lebih cepat.`;
       setPatrolFeedback(srsMsg, true);
 
-      btnReset.classList.add('hidden');
+      btnVisualHint.classList.add('hidden');
       btnCheck.textContent = allCleared ? 'Kabut Bersih! Tutup' : 'Lanjut Patroli';
       btnCheck.disabled = false;
     });
@@ -999,9 +1181,9 @@ function startPatrolQuiz(locus) {
     }
 
     syncClozeUI();
-    ui.patrolBody.replaceChildren(prompt, box, bankWrap);
+    ui.patrolBody.replaceChildren(box, bankLabel, bankWrap);
     ui.patrolBody.scrollTop = 0;
-    ui.patrolFooter.replaceChildren(btnReset, btnCheck);
+    ui.patrolFooter.replaceChildren(btnVisualHint, btnCheck);
   };
 
   showStep1();
@@ -1013,6 +1195,7 @@ function clearFocusUI() {
   ui.reticle.classList.remove('active', 'is-portal', 'is-mystery', 'is-twk');
   ui.reticleLabel.classList.add('hidden');
   ui.btnAction.classList.add('hidden');
+  podiumLabelEntries.forEach((entry) => entry.el.classList.add('hidden'));
 }
 
 function getCaseVerbatimExcerpt(caseObj, locus) {
@@ -1848,6 +2031,7 @@ function loadZone(zoneId) {
   controls.setCollision(bounds, obstacles);
   controls.teleport(activeZone.spawn.x, activeZone.spawn.z, activeZone.spawn.yaw);
   renderer.toneMappingExposure = roomBuilder.exposureTarget;
+  rebuildPodiumLabels(activeZone);
   updateProgressHUD();
   syncTwkCard();
 }
@@ -1984,6 +2168,9 @@ ui.btnTwkZoneMove.addEventListener('click', () => {
 });
 
 document.getElementById('btn-close-sheet').addEventListener('click', closeSheet);
+ui.sheet.addEventListener('click', (e) => {
+  if (e.target === ui.sheet) closeSheet();
+});
 document.getElementById('btn-reset-pos').addEventListener('click', () => {
   controls.teleport(activeZone.spawn.x, activeZone.spawn.z, activeZone.spawn.yaw);
 });
@@ -2153,6 +2340,7 @@ function animate() {
   controls.update(dt);
 
   // Deteksi objek pada titik bidik tengah (reticle)
+  let focusedLabelVisibleOnScreen = false;
   if (controls.enabled) {
     raycaster.setFromCamera(centerNDC, camera);
     const hits = raycaster.intersectObjects(roomBuilder.interactables, false);
@@ -2169,33 +2357,40 @@ function animate() {
       ui.reticle.classList.toggle('is-mystery', isMystery);
       ui.reticle.classList.toggle('is-twk', isTwkTarget);
 
+      focusedLabelVisibleOnScreen = updatePodiumLabelsProjection();
+
       let showActionBtn = true;
+      let showReticleCard = true;
       if (isPortal) {
-        ui.reticleLabel.textContent = `Portal • ${focusedTarget.label}`;
+        setReticleLabel('Portal Zona', focusedTarget.label);
         ui.btnAction.textContent = focusedTarget.label;
       } else if (isMystery) {
-        ui.reticleLabel.textContent = 'Periksa Objek Misterius';
+        setReticleLabel('???', 'Objek Misterius');
         ui.btnAction.textContent = 'Uji Patroli';
+        showReticleCard = !focusedLabelVisibleOnScreen;
       } else if (isTwkTarget) {
         if (isTwkRevealed) {
-          ui.reticleLabel.textContent = `${focusedTarget.locus.code} • ${focusedTarget.locus.title}`;
+          setReticleLabel(focusedTarget.locus.code, focusedTarget.locus.title);
           showActionBtn = false;
+          showReticleCard = !focusedLabelVisibleOnScreen;
         } else {
-          ui.reticleLabel.textContent = 'Pilih Objek Ini';
+          setReticleLabel('???', 'Kandidat Jawaban');
           ui.btnAction.textContent = 'Pilih Jawaban';
           showActionBtn = isTwkAnswerable;
+          showReticleCard = !focusedLabelVisibleOnScreen;
         }
       } else {
         const status = getLocusStatus(focusedTarget.locus.id);
         const mark = status === 'fresh' ? ' ✓' : status === 'due' ? ' ↻' : '';
-        ui.reticleLabel.textContent = `${focusedTarget.locus.code}${mark} • ${focusedTarget.locus.title}`;
+        setReticleLabel(`${focusedTarget.locus.code}${mark}`, focusedTarget.locus.title);
         ui.btnAction.textContent = `Periksa ${focusedTarget.locus.code}`;
+        showReticleCard = !focusedLabelVisibleOnScreen;
       }
 
       ui.reticleLabel.classList.toggle('is-portal', isPortal);
       ui.reticleLabel.classList.toggle('is-mystery', isMystery);
       ui.reticleLabel.classList.toggle('is-twk', isTwkTarget);
-      ui.reticleLabel.classList.remove('hidden');
+      ui.reticleLabel.classList.toggle('hidden', !showReticleCard);
 
       ui.btnAction.classList.toggle('is-portal', isPortal);
       ui.btnAction.classList.toggle('is-mystery', isMystery);
@@ -2206,8 +2401,11 @@ function animate() {
       ui.reticle.classList.remove('active', 'is-portal', 'is-mystery', 'is-twk');
       ui.reticleLabel.classList.add('hidden');
       ui.btnAction.classList.add('hidden');
+      updatePodiumLabelsProjection();
     }
     roomBuilder.setFocusedTarget(focusedTarget);
+  } else {
+    updatePodiumLabelsProjection();
   }
 
   const expAlpha = 1 - Math.exp(-4.2 * Math.max(0.001, dt));
