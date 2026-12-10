@@ -2,6 +2,25 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  build: {
+    // Three.js inti berukuran ~650 kB; naikkan batas peringatan agar laporan build tetap bersih
+    chunkSizeWarningLimit: 750,
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) {
+            return 'three-vendor';
+          }
+          if (id.includes('/src/data/') || id.includes('\\src\\data\\')) {
+            return 'uud-data';
+          }
+          if (id.includes('/src/world/') || id.includes('\\src\\world\\')) {
+            return 'world-3d';
+          }
+        }
+      }
+    }
+  },
   plugins: [
     VitePWA({
       registerType: 'autoUpdate',
@@ -32,7 +51,22 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         globIgnores: ['**/*.pdf'],
-        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /\/docs\/.*\.pdf$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'uud-official-docs',
+              expiration: {
+                maxEntries: 2
+              },
+              cacheableResponse: {
+                statuses: [0, 200]
+              }
+            }
+          }
+        ]
       }
     })
   ]

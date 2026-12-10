@@ -44,6 +44,20 @@ export const ZONES = [
   zona16Bab16AturanPenutup
 ];
 
+export const ALL_LOCI = ZONES.flatMap((z) => z.loci);
+
+const ZONE_BY_ID = new Map(ZONES.map((z) => [z.id, z]));
+const LOCUS_ENTRY_BY_ID = new Map();
+ZONES.forEach((zone) => {
+  zone.loci.forEach((locus) => {
+    LOCUS_ENTRY_BY_ID.set(locus.id, { zone, locus });
+  });
+});
+
 export function getZoneById(id) {
-  return ZONES.find((z) => z.id === id) || ZONES[0];
+  return ZONE_BY_ID.get(id) || ZONES[0];
+}
+
+export function findLocusEntry(locusId) {
+  return LOCUS_ENTRY_BY_ID.get(locusId) || null;
 }

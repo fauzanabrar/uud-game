@@ -5,6 +5,35 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export const SRS_INTERVALS_DAYS = [1, 2, 4, 7, 14];
 export const MAX_SRS_LEVEL = 5;
 
+/**
+ * Cache in-memory untuk store progres yang sudah di-parse & divalidasi.
+ * Mencegah JSON.parse() berulang di dalam loop animasi 60fps (minimap & reticle).
+ */
+let cachedStore = null;
+
+function getStorage() {
+  try {
+    return typeof localStorage !== 'undefined' ? localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Mengosongkan cache in-memory (berguna saat testing atau perubahan storage antar-tab).
+ */
+export function clearStoreCache() {
+  cachedStore = null;
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (e) => {
+    if (!e.key || e.key === STORAGE_KEY_V2 || e.key === STORAGE_KEY_V1) {
+      cachedStore = null;
+    }
+  });
+}
+
 function createEmptyRecord() {
   return {
     level: 0,
@@ -14,12 +43,44 @@ function createEmptyRecord() {
   };
 }
 
+function createEmptyBackupMeta() {
+  return {
+    lastExportedAt: null,
+    reviewsSinceExport: 0,
+    snoozedUntil: null
+  };
+}
+
+function normalizeBackupMeta(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return createEmptyBackupMeta();
+  }
+  const toValidTimestamp = (val) => (
+    typeof val === 'number' && Number.isFinite(val) && val >= 0 ? val : null
+  );
+  const reviewsSinceExport = Number.isInteger(raw.reviewsSinceExport) && raw.reviewsSinceExport >= 0
+    ? raw.reviewsSinceExport
+    : 0;
+  return {
+    lastExportedAt: toValidTimestamp(raw.lastExportedAt),
+    reviewsSinceExport,
+    snoozedUntil: toValidTimestamp(raw.snoozedUntil)
+  };
+}
+
+function bumpReviewsSinceExport(store) {
+  const meta = normalizeBackupMeta(store.backupMeta);
+  meta.reviewsSinceExport += 1;
+  store.backupMeta = meta;
+}
+
 function createEmptyTwkStats() {
   return {
     totalSessions: 0,
     totalAnswered: 0,
     totalCorrect: 0,
-    missedCaseIds: []
+    missedCaseIds: [],
+    bestCatAccuracy: 0
   };
 }
 
@@ -28,6 +89,10 @@ function normalizeTwkStats(raw) {
     return createEmptyTwkStats();
   }
   const toNonNegInt = (val) => (Number.isInteger(val) && val >= 0 ? val : 0);
+  const toAccuracy = (val) => {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return 0;
+    return Math.max(0, Math.min(100, Math.round(val)));
+  };
   const seen = new Set();
   const missedCaseIds = [];
   if (Array.isArray(raw.missedCaseIds)) {
@@ -42,7 +107,8 @@ function normalizeTwkStats(raw) {
     totalSessions: toNonNegInt(raw.totalSessions),
     totalAnswered: toNonNegInt(raw.totalAnswered),
     totalCorrect: toNonNegInt(raw.totalCorrect),
-    missedCaseIds
+    missedCaseIds,
+    bestCatAccuracy: toAccuracy(raw.bestCatAccuracy)
   };
 }
 
@@ -52,7 +118,18 @@ function isValidTwkStatsShape(raw) {
   if (!Number.isInteger(raw.totalAnswered) || raw.totalAnswered < 0) return false;
   if (!Number.isInteger(raw.totalCorrect) || raw.totalCorrect < 0) return false;
   if (!Array.isArray(raw.missedCaseIds)) return false;
-  return raw.missedCaseIds.every((id) => typeof id === 'string' && Boolean(id.trim()));
+  if (!raw.missedCaseIds.every((id) => typeof id === 'string' && Boolean(id.trim()))) return false;
+  if (raw.bestCatAccuracy !== undefined) {
+    if (
+      typeof raw.bestCatAccuracy !== 'number' ||
+      !Number.isFinite(raw.bestCatAccuracy) ||
+      raw.bestCatAccuracy < 0 ||
+      raw.bestCatAccuracy > 100
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function isValidRecordShape(rec) {
@@ -79,7 +156,8 @@ function normalizeRecord(rec) {
 
 function migrateFromV1(now = Date.now()) {
   try {
-    const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
+    const storage = getStorage();
+    const rawV1 = storage?.getItem(STORAGE_KEY_V1);
     if (!rawV1) return {};
     const parsedV1 = JSON.parse(rawV1);
     if (!Array.isArray(parsedV1)) return {};
@@ -102,8 +180,11 @@ function migrateFromV1(now = Date.now()) {
 }
 
 function readStore() {
+  if (cachedStore) return cachedStore;
+
   try {
-    const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+    const storage = getStorage();
+    const rawV2 = storage?.getItem(STORAGE_KEY_V2);
     if (rawV2) {
       const parsed = JSON.parse(rawV2);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.records && typeof parsed.records === 'object') {
@@ -113,11 +194,13 @@ function readStore() {
             clean[id] = normalizeRecord(rec);
           }
         });
-        return {
+        cachedStore = {
           version: 2,
           records: clean,
-          twkStats: normalizeTwkStats(parsed.twkStats)
+          twkStats: normalizeTwkStats(parsed.twkStats),
+          backupMeta: normalizeBackupMeta(parsed.backupMeta)
         };
+        return cachedStore;
       }
     }
   } catch {
@@ -125,19 +208,30 @@ function readStore() {
   }
 
   const migrated = migrateFromV1();
-  const store = { version: 2, records: migrated, twkStats: createEmptyTwkStats() };
+  const store = {
+    version: 2,
+    records: migrated,
+    twkStats: createEmptyTwkStats(),
+    backupMeta: createEmptyBackupMeta()
+  };
   if (Object.keys(migrated).length > 0) {
     writeStore(store);
+  } else {
+    cachedStore = store;
   }
-  return store;
+  return cachedStore;
 }
 
 function writeStore(store) {
-  localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({
+  const normalizedStore = {
     version: 2,
     records: store.records,
-    twkStats: normalizeTwkStats(store.twkStats)
-  }));
+    twkStats: normalizeTwkStats(store.twkStats),
+    backupMeta: normalizeBackupMeta(store.backupMeta)
+  };
+  cachedStore = normalizedStore;
+  const storage = getStorage();
+  storage?.setItem(STORAGE_KEY_V2, JSON.stringify(normalizedStore));
 }
 
 export function getLocusRecord(locusId) {
@@ -147,8 +241,8 @@ export function getLocusRecord(locusId) {
 }
 
 export function getLocusStatus(locusId, now = Date.now()) {
-  const rec = getLocusRecord(locusId);
-  if (rec.level === 0 && rec.lastReviewedAt === null) {
+  const rec = readStore().records[locusId];
+  if (!rec || (rec.level === 0 && rec.lastReviewedAt === null)) {
     return 'new';
   }
   if (rec.level === 0 || (rec.nextReviewAt !== null && rec.nextReviewAt <= now)) {
@@ -176,6 +270,7 @@ export function markExplored(locusId, now = Date.now()) {
     };
   }
 
+  bumpReviewsSinceExport(store);
   writeStore(store);
   return normalizeRecord(store.records[locusId]);
 }
@@ -202,6 +297,7 @@ export function recordPatrolResult(locusId, isCorrect, now = Date.now()) {
     };
   }
 
+  bumpReviewsSinceExport(store);
   writeStore(store);
   return normalizeRecord(store.records[locusId]);
 }
@@ -256,27 +352,79 @@ export function recordTwkAnswer(caseId, isCorrect) {
   }
 
   store.twkStats = stats;
+  bumpReviewsSinceExport(store);
   writeStore(store);
   return normalizeTwkStats(stats);
 }
 
-export function recordTwkSessionComplete() {
+export function recordTwkSessionComplete(catAccuracy = null) {
   const store = readStore();
   const stats = normalizeTwkStats(store.twkStats);
   stats.totalSessions += 1;
+  const accuracyVal = typeof catAccuracy === 'object' && catAccuracy !== null
+    ? catAccuracy.catAccuracy
+    : catAccuracy;
+  if (typeof accuracyVal === 'number' && Number.isFinite(accuracyVal)) {
+    const clamped = Math.max(0, Math.min(100, Math.round(accuracyVal)));
+    stats.bestCatAccuracy = Math.max(stats.bestCatAccuracy, clamped);
+  }
   store.twkStats = stats;
+  bumpReviewsSinceExport(store);
   writeStore(store);
   return normalizeTwkStats(stats);
 }
 
-export function exportProgressJSON() {
+export function getBackupMeta() {
   const store = readStore();
+  return normalizeBackupMeta(store.backupMeta);
+}
+
+export function shouldRemindBackup(now = Date.now()) {
+  const store = readStore();
+  const meta = normalizeBackupMeta(store.backupMeta);
+  if (meta.snoozedUntil !== null && now < meta.snoozedUntil) {
+    return false;
+  }
+  if (meta.reviewsSinceExport >= 25) {
+    return true;
+  }
+  if (
+    meta.reviewsSinceExport >= 5 &&
+    meta.lastExportedAt !== null &&
+    now - meta.lastExportedAt >= 7 * DAY_MS
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function snoozeBackupReminder(days = 3, now = Date.now()) {
+  const store = readStore();
+  const safeDays = typeof days === 'number' && Number.isFinite(days) && days > 0 ? days : 3;
+  const meta = normalizeBackupMeta(store.backupMeta);
+  meta.snoozedUntil = now + safeDays * DAY_MS;
+  store.backupMeta = meta;
+  writeStore(store);
+  return normalizeBackupMeta(store.backupMeta);
+}
+
+export function exportProgressJSON(now = Date.now()) {
+  const store = readStore();
+  const safeNow = typeof now === 'number' && Number.isFinite(now) && now >= 0 ? now : Date.now();
+  store.backupMeta = {
+    lastExportedAt: safeNow,
+    reviewsSinceExport: 0,
+    snoozedUntil: null
+  };
+  writeStore(store);
+
   return JSON.stringify({
     app: 'uud-memory-palace',
     version: 2,
-    exportedAt: new Date().toISOString(),
+    exportedAt: new Date(safeNow).toISOString(),
     records: store.records,
-    twkStats: normalizeTwkStats(store.twkStats)
+    twkStats: normalizeTwkStats(store.twkStats),
+    backupMeta: store.backupMeta
   }, null, 2);
 }
 
@@ -304,6 +452,12 @@ export function importProgressJSON(rawString) {
   if (parsed.twkStats !== undefined && !isValidTwkStatsShape(parsed.twkStats)) {
     throw new Error('Properti "twkStats" pada backup tidak valid.');
   }
+  if (
+    parsed.backupMeta !== undefined &&
+    (!parsed.backupMeta || typeof parsed.backupMeta !== 'object' || Array.isArray(parsed.backupMeta))
+  ) {
+    throw new Error('Properti "backupMeta" pada backup tidak valid.');
+  }
 
   const cleanRecords = {};
   for (const [locusId, rec] of Object.entries(parsed.records)) {
@@ -317,6 +471,15 @@ export function importProgressJSON(rawString) {
     ? normalizeTwkStats(parsed.twkStats)
     : createEmptyTwkStats();
 
-  writeStore({ version: 2, records: cleanRecords, twkStats: cleanTwkStats });
+  const cleanBackupMeta = parsed.backupMeta !== undefined
+    ? normalizeBackupMeta(parsed.backupMeta)
+    : { lastExportedAt: Date.now(), reviewsSinceExport: 0, snoozedUntil: null };
+
+  writeStore({
+    version: 2,
+    records: cleanRecords,
+    twkStats: cleanTwkStats,
+    backupMeta: cleanBackupMeta
+  });
   return { count: Object.keys(cleanRecords).length, twkStats: cleanTwkStats };
 }

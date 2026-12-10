@@ -1,22 +1,18 @@
+import { shuffleArray } from '../utils/array.js';
+
 const STOPWORDS = new Set([
   'dan', 'yang', 'di', 'ke', 'dari', 'atau', 'pada', 'dalam', 'untuk', 'atas',
   'oleh', 'itu', 'ini', 'dengan', 'adalah', 'ialah', 'maka', 'bahwa', 'akan',
   'bagi', 'serta', 'dapat', 'harus', 'tidak', 'telah', 'antara', 'sebagai',
   'menurut', 'melalui', 'supaya', 'karena', 'sebab', 'secara', 'suatu', 'satu',
   'para', 'bukan', 'hanya', 'agar', 'bila', 'jika', 'sampai', 'lebih', 'lanjut',
-  'kemudian', 'oleh', 'secara', 'dalam', 'seluruh', 'segala', 'setiap', 'tentang'
+  'kemudian', 'seluruh', 'segala', 'setiap', 'tentang'
 ]);
 
 const WORD_REGEX = /[A-Za-zÀ-ÖØ-öø-ÿ]+(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+)*/g;
 
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+// Cache per array lokus agar pengecoh Patroli tidak men-tokenisasi seluruh 89 pasal berulang kali
+const candidatePoolCache = new WeakMap();
 
 export function tokenizeVerbatim(text) {
   const tokens = [];
@@ -60,6 +56,22 @@ function getCandidateWordIndices(tokens) {
   const merged = [...primary, ...secondary];
   if (merged.length >= 4) return merged.sort((a, b) => a - b);
   return [...merged, ...fallback].sort((a, b) => a - b);
+}
+
+function getCachedWordsByLocus(allLoci) {
+  if (candidatePoolCache.has(allLoci)) {
+    return candidatePoolCache.get(allLoci);
+  }
+  const byLocus = new Map();
+  allLoci.forEach((locus) => {
+    const otherText = getLocusVerses(locus).map((v) => v.text).join(' ');
+    const otherTokens = tokenizeVerbatim(otherText);
+    const otherCandidates = getCandidateWordIndices(otherTokens);
+    const words = otherCandidates.map((idx) => otherTokens[idx].raw);
+    byLocus.set(locus.id, words);
+  });
+  candidatePoolCache.set(allLoci, byLocus);
+  return byLocus;
 }
 
 export function getLocusVerses(locus) {
@@ -159,9 +171,10 @@ export function buildExploreCloze(verbatim, mode = 'full') {
  * Menghasilkan kuis langkah 1 Patroli: 4 pilihan acak (kode + kata kunci)
  */
 export function buildIdentificationQuiz(targetLocus, allLoci, activeZoneLoci = []) {
+  const activeIds = new Set(activeZoneLoci.map((az) => az.id));
   const sameZoneOthers = shuffleArray(activeZoneLoci.filter((l) => l.id !== targetLocus.id));
   const otherZoneLoci = shuffleArray(
-    allLoci.filter((l) => l.id !== targetLocus.id && !activeZoneLoci.some((az) => az.id === l.id))
+    allLoci.filter((l) => l.id !== targetLocus.id && !activeIds.has(l.id))
   );
 
   const distractors = [];
@@ -240,15 +253,12 @@ export function buildPatrolCloze(targetLocus, allLoci, srsLevel = 0) {
   });
 
   const answerLowerSet = new Set(blanks.map((b) => b.answer.toLowerCase()));
+  const wordsByLocus = getCachedWordsByLocus(allLoci);
   const distractorPool = [];
 
-  allLoci.forEach((locus) => {
-    if (locus.id === targetLocus.id) return;
-    const otherText = getLocusVerses(locus).map((v) => v.text).join(' ');
-    const otherTokens = tokenizeVerbatim(otherText);
-    const otherCandidates = getCandidateWordIndices(otherTokens);
-    otherCandidates.forEach((idx) => {
-      const w = otherTokens[idx].raw;
+  wordsByLocus.forEach((words, locusId) => {
+    if (locusId === targetLocus.id) return;
+    words.forEach((w) => {
       if (!answerLowerSet.has(w.toLowerCase())) {
         distractorPool.push(w);
       }

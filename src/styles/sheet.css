@@ -1,0 +1,701 @@
+/* =========================================================
+   MODAL UTAMA (Eksplorasi, Patroli Cloze, Hasil TWK & Peta Zona)
+   ========================================================= */
+.sheet,
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  background: var(--overlay-bg);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.modal {
+  z-index: 32;
+}
+.sheet.is-open,
+.modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sheet-card,
+.modal-card {
+  width: 100%;
+  max-width: 640px;
+  max-height: 86dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg-card);
+  border: 1px solid rgba(245, 198, 107, 0.4);
+  border-radius: 22px;
+  padding: 20px 24px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(245, 198, 107, 0.18);
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  color: var(--text-primary);
+}
+.modal-card {
+  max-width: 450px;
+  overflow-y: auto;
+}
+.zone-modal-card {
+  max-width: 500px;
+  max-height: 88dvh;
+  overflow-y: hidden;
+}
+
+.sheet.is-open .sheet-card,
+.modal.is-open .modal-card {
+  transform: translateY(0) scale(1);
+}
+
+.sheet-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.sheet-handle {
+  display: none;
+  justify-content: center;
+  padding: 0 0 10px;
+  cursor: grab;
+}
+.sheet-handle span {
+  width: 40px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(245, 198, 107, 0.35);
+}
+
+.sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.sheet-header-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sheet-header h2,
+.sheet-header h3 {
+  font-size: 17.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.modal-close-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: var(--glass-border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.modal-close-btn:hover {
+  background: rgba(245, 198, 107, 0.14);
+  border-color: rgba(245, 198, 107, 0.5);
+  color: var(--text-primary);
+}
+.modal-close-btn:active {
+  transform: scale(0.92);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(245, 198, 107, 0.12);
+  border: 1px solid rgba(245, 198, 107, 0.45);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--gold-light);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+/* Tab Eksplorasi */
+.sheet-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(245, 198, 107, 0.2);
+}
+.tab-btn {
+  padding: 8px 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.tab-btn:hover:not(.active) {
+  color: var(--text-primary);
+}
+.tab-btn.active {
+  background: var(--gold-gradient);
+  color: var(--text-dark);
+  font-weight: 800;
+}
+
+.sheet-body {
+  overflow-y: auto;
+  touch-action: pan-y;
+  flex: 1;
+  min-height: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  padding-right: 4px;
+}
+
+.tab-pane {
+  display: none;
+}
+.tab-pane.active {
+  display: block;
+  animation: tabFadeIn 0.18s ease;
+}
+.tab-pane p {
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+}
+
+.keyword-chip {
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(245, 198, 107, 0.1);
+  border: 1px solid rgba(245, 198, 107, 0.34);
+  color: var(--text-primary);
+  font-size: 13.5px;
+}
+.keyword-chip strong {
+  color: var(--gold-light);
+}
+
+/* Tab pemilih Ayat pada Pasal multi-ayat */
+.verse-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.verse-tabs::-webkit-scrollbar {
+  display: none;
+}
+.verse-tab-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.25);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.verse-tab-btn.active {
+  background: rgba(245, 198, 107, 0.18);
+  border-color: rgba(245, 198, 107, 0.55);
+  color: var(--gold-light);
+}
+.verse-block {
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.verse-block + .verse-block {
+  margin-top: 8px;
+  padding-top: 11px;
+  border-top: 1px dashed rgba(245, 198, 107, 0.24);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.verse-block.is-tts-active {
+  background: rgba(245, 198, 107, 0.11);
+  border-color: rgba(245, 198, 107, 0.38);
+  border-top-style: solid;
+  border-radius: 12px;
+  box-shadow: inset 3px 0 0 var(--gold-light);
+}
+.verse-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.verse-block-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+.verse-speak-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 198, 107, 0.32);
+  background: rgba(245, 198, 107, 0.09);
+  color: var(--gold-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.verse-speak-btn:hover {
+  border-color: rgba(245, 198, 107, 0.6);
+  background: rgba(245, 198, 107, 0.18);
+}
+.verse-speak-btn:active {
+  transform: scale(0.92);
+}
+.verse-speak-btn.is-speaking {
+  background: var(--gold-gradient);
+  border-color: rgba(255, 244, 214, 0.6);
+  color: var(--text-dark);
+  box-shadow: 0 3px 10px rgba(217, 155, 56, 0.34);
+}
+
+/* Bilah Kontrol Pembacaan Suara (TTS id-ID) di Mode Eksplorasi */
+.tts-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(24, 21, 18, 0.64);
+  border: 1px solid rgba(245, 198, 107, 0.24);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.tts-play-btn {
+  flex: 1;
+  min-height: 35px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.38);
+  background: rgba(245, 198, 107, 0.12);
+  color: var(--gold-light);
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+.tts-play-btn:hover {
+  background: rgba(245, 198, 107, 0.2);
+  border-color: rgba(245, 198, 107, 0.62);
+}
+.tts-play-btn:active {
+  transform: scale(0.98);
+}
+.tts-play-btn.is-speaking {
+  background: var(--gold-gradient);
+  border-color: rgba(255, 244, 214, 0.55);
+  color: var(--text-dark);
+  box-shadow: 0 4px 14px rgba(217, 155, 56, 0.36);
+}
+.tts-rate-btn {
+  min-height: 35px;
+  min-width: 56px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.tts-rate-btn:hover {
+  border-color: rgba(245, 198, 107, 0.56);
+  background: rgba(245, 198, 107, 0.14);
+}
+.tts-rate-btn:active {
+  transform: scale(0.95);
+}
+
+/* Cloze Preview di Mode Eksplorasi */
+.cloze-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.cloze-toolbar-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  font-weight: 700;
+  margin-right: 2px;
+}
+.cloze-mode-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.24);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.cloze-mode-btn.active {
+  background: var(--gold-gradient);
+  color: var(--text-dark);
+  border-color: transparent;
+  font-weight: 800;
+}
+
+.verbatim-box {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--glass-bg-inner);
+  border: 1px solid rgba(245, 198, 107, 0.22);
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--text-primary);
+}
+
+.cloze-reveal-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  margin: 1px 2px;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(245, 198, 107, 0.65);
+  background: rgba(245, 198, 107, 0.1);
+  color: var(--gold-light);
+  font: inherit;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.cloze-reveal-chip.is-revealed {
+  border-style: solid;
+  border-color: var(--emerald-border);
+  background: var(--emerald-soft);
+  color: #a7f3d0;
+}
+
+.sheet-footer {
+  margin-top: 14px;
+}
+#btn-mark-done {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 244, 214, 0.45);
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  color: var(--text-dark);
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: var(--gold-glow);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+#btn-mark-done:active {
+  transform: scale(0.98);
+}
+#btn-mark-done.is-done {
+  background: var(--emerald-soft);
+  border: 1px solid var(--emerald-border);
+  color: #a7f3d0;
+  box-shadow: none;
+}
+
+/* =========================================================
+   MODAL KUIS PATROLI (Langkah 1 & Langkah 2 Cloze)
+   ========================================================= */
+.patrol-step-pill {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: 10px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(245, 198, 107, 0.1);
+  border: 1px solid rgba(245, 198, 107, 0.3);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.patrol-prompt {
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.quiz-option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(245, 198, 107, 0.28);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.quiz-option-btn:hover:not(:disabled) {
+  background: rgba(245, 198, 107, 0.1);
+  border-color: rgba(245, 198, 107, 0.55);
+}
+.quiz-option-btn:active {
+  transform: scale(0.985);
+}
+.quiz-option-btn.is-wrong {
+  border-color: var(--crimson-border);
+  background: var(--crimson-soft);
+  color: #fecdd3;
+  opacity: 0.72;
+}
+.quiz-opt-code {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+.quiz-opt-key {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+
+/* Kotak Verbatim Cloze Patroli */
+.patrol-verbatim-box {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(245, 198, 107, 0.22);
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--text-primary);
+}
+
+.patrol-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 11px;
+  margin: 2px 3px;
+  border-radius: 9px;
+  border: 1.5px dashed rgba(245, 198, 107, 0.45);
+  background: rgba(245, 198, 107, 0.07);
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1.45;
+  vertical-align: baseline;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+/* Slot Rumpang Aktif: Border Putus-Putus Emas Menyala */
+.patrol-blank.is-active {
+  border: 1.5px dashed var(--gold-light);
+  background: rgba(245, 198, 107, 0.14);
+  color: var(--gold-light);
+  box-shadow: 0 0 14px rgba(245, 198, 107, 0.34);
+}
+
+/* Kata Rumpang Sudah Terisi: Pill Emas Solid */
+.patrol-blank.is-filled {
+  border-style: solid;
+  border-color: rgba(255, 240, 200, 0.58);
+  border-radius: 999px;
+  padding: 2px 14px;
+  background: var(--gold-gradient);
+  color: var(--text-dark);
+  font-weight: 800;
+  box-shadow: 0 3px 12px rgba(217, 155, 56, 0.36);
+}
+
+.patrol-blank.is-wrong {
+  border-style: solid;
+  border-color: var(--crimson);
+  border-radius: 999px;
+  padding: 2px 14px;
+  background: rgba(244, 63, 94, 0.28);
+  color: #ffe4e6;
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.3);
+}
+
+.patrol-blank.is-correct {
+  border-style: solid;
+  border-color: var(--emerald);
+  border-radius: 999px;
+  padding: 2px 14px;
+  background: rgba(16, 185, 129, 0.24);
+  color: #d1fae5;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.26);
+}
+
+.patrol-bank-label {
+  margin-top: 14px;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+/* Bank Kata Pengisi: Tombol Kapsul Gelap Berbingkai Emas */
+.word-bank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bank-chip {
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.42);
+  background: rgba(24, 21, 18, 0.78);
+  color: var(--text-primary);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, opacity 0.16s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.bank-chip:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  background: rgba(245, 198, 107, 0.14);
+}
+.bank-chip:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.bank-chip.is-used {
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+.patrol-feedback {
+  margin-top: 10px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--crimson-soft);
+  border: 1px solid var(--crimson-border);
+  color: #fecdd3;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.48;
+}
+.patrol-feedback.is-success {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: #a7f3d0;
+}
+.patrol-feedback.is-hint {
+  background: rgba(245, 198, 107, 0.12);
+  border-color: rgba(245, 198, 107, 0.42);
+  color: var(--text-primary);
+}
+
+.patrol-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.patrol-btn-secondary {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 198, 107, 0.34);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+.patrol-btn-secondary:hover {
+  background: rgba(245, 198, 107, 0.12);
+  border-color: rgba(245, 198, 107, 0.55);
+}
+.patrol-btn-secondary:active {
+  transform: scale(0.97);
+}
+.patrol-btn-secondary.is-active {
+  background: rgba(245, 198, 107, 0.18);
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+.patrol-btn-primary {
+  flex: 1;
+  min-height: 42px;
+  padding: 10px 20px;
+  border: 1px solid rgba(255, 244, 214, 0.5);
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  color: var(--text-dark);
+  font-size: 13.5px;
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(217, 155, 56, 0.3);
+  transition: transform 0.12s ease, opacity 0.16s ease, filter 0.15s ease;
+}
+.patrol-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+.patrol-btn-primary:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.patrol-btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}

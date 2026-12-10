@@ -1,0 +1,405 @@
+/* =========================================================
+   RESPONSIVE PORTRAIT MOBILE (< 860px & <= 560px)
+   ========================================================= */
+@media (max-width: 859px) {
+  #hud-top {
+    top: calc(10px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    right: calc(10px + env(safe-area-inset-right));
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'left right'
+      'mode mode';
+    gap: 8px;
+  }
+
+  .hud-left {
+    grid-area: left;
+  }
+
+  .hud-actions-right {
+    grid-area: right;
+    margin-right: 0;
+    gap: 6px;
+  }
+
+  .hud-mode-bar {
+    grid-area: mode;
+    justify-self: center;
+  }
+
+  #minimap-wrap {
+    top: calc(106px + env(safe-area-inset-top));
+    right: calc(10px + env(safe-area-inset-right));
+    padding: 4px;
+    border-radius: 14px;
+  }
+
+  #minimap {
+    width: 70px;
+    height: 70px;
+  }
+
+  body.twk-card-expanded #minimap-wrap {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.95);
+  }
+
+  body.twk-card-collapsed #minimap-wrap {
+    top: calc(156px + env(safe-area-inset-top));
+  }
+
+  .twk-card {
+    top: calc(106px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+    right: calc(10px + env(safe-area-inset-right));
+    width: auto;
+    transform: none;
+  }
+
+  #toast {
+    top: calc(106px + env(safe-area-inset-top));
+  }
+
+  .hud-tour-trigger {
+    top: calc(106px + env(safe-area-inset-top));
+    left: calc(10px + env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 560px) {
+  .hud-pill-btn,
+  .hud-btn {
+    min-height: 35px;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+
+  .hud-zone-badge {
+    min-height: 35px;
+    padding: 4px 11px 4px 9px;
+    gap: 6px;
+  }
+
+  #zone-title {
+    font-size: 11.5px;
+  }
+
+  #zone-progress {
+    font-size: 9.5px;
+  }
+
+  #zone-progress-bar {
+    width: 32px;
+  }
+
+  .hud-icon-btn {
+    width: 35px;
+    height: 35px;
+  }
+
+  .mode-btn {
+    padding: 5px 11px;
+    font-size: 11.5px;
+  }
+
+  .podium-label {
+    max-width: min(48vw, 186px);
+    padding: 6px 10px;
+    border-radius: 11px;
+  }
+
+  .podium-label-code {
+    font-size: 12px;
+  }
+
+  .podium-label-title {
+    font-size: 10.5px;
+  }
+
+  #btn-action {
+    right: calc(12px + env(safe-area-inset-right));
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    max-width: min(50vw, 220px);
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .sheet,
+  .modal {
+    padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  }
+
+  .sheet-card,
+  .modal-card {
+    padding: 16px;
+    border-radius: 20px;
+    max-height: 88dvh;
+  }
+
+  .sheet-handle {
+    display: flex;
+  }
+
+  .sheet-header h2,
+  .sheet-header h3 {
+    font-size: 15.5px;
+  }
+
+  .patrol-verbatim-box {
+    padding: 14px 15px;
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+
+  .patrol-blank {
+    font-size: 13.5px;
+    padding: 2px 9px;
+  }
+
+  .patrol-blank.is-filled,
+  .patrol-blank.is-wrong,
+  .patrol-blank.is-correct {
+    padding: 2px 11px;
+  }
+
+  .bank-chip {
+    min-height: 38px;
+    padding: 7px 13px;
+    font-size: 13px;
+  }
+
+  .patrol-footer {
+    gap: 8px;
+  }
+
+  .patrol-btn-secondary {
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+
+  .patrol-btn-primary {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  .cat-config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cat-modal-card {
+    padding: 14px 15px;
+    max-height: 92dvh;
+  }
+
+  .cat-scenario-card {
+    padding: 12px 13px;
+  }
+
+  .cat-scenario-text {
+    font-size: 13.5px;
+    line-height: 1.56;
+  }
+
+  .cat-option-btn {
+    min-height: 48px;
+    padding: 9px 11px;
+    gap: 10px;
+  }
+
+  .cat-opt-code {
+    font-size: 12.5px;
+  }
+
+  .cat-opt-title {
+    font-size: 11.5px;
+  }
+
+  .cat-footer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cat-footer .patrol-btn-info,
+  .cat-footer .patrol-btn-secondary,
+  .cat-footer .patrol-btn-primary {
+    flex: 1 1 140px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+
+  .zone-search-input {
+    font-size: 12.5px;
+  }
+
+  .zone-search-card {
+    padding: 10px 12px;
+  }
+
+  .tts-play-btn {
+    font-size: 12px;
+    padding: 6px 11px;
+  }
+
+  .tour-card {
+    padding: 10px 12px;
+    border-radius: 16px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .tour-locus-heading {
+    font-size: 13px;
+  }
+
+  .tour-ctrl-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+  }
+}
+
+/* Responsive Mobile Landscape (Layar Pendek) */
+@media (max-height: 540px) {
+  .twk-hub-card,
+  .cat-modal-card,
+  .zone-modal-card,
+  .sheet-card {
+    max-height: 94dvh;
+    padding: 12px 16px;
+  }
+
+  .sheet-header {
+    margin-bottom: 10px;
+  }
+
+  .zone-global-summary {
+    padding: 8px 11px;
+    margin-bottom: 8px;
+  }
+
+  .zone-modal-card {
+    overflow-y: auto;
+  }
+
+  .zone-modal-body {
+    overflow-y: visible;
+    flex: 0 0 auto;
+  }
+
+  .zone-settings-section {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+
+  .cat-header {
+    margin-bottom: 7px;
+  }
+
+  .cat-progress-track {
+    margin-bottom: 9px;
+  }
+
+  .cat-scenario-card {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .cat-scenario-text {
+    font-size: 13px;
+    line-height: 1.48;
+  }
+
+  .cat-options-list {
+    gap: 6px;
+  }
+
+  .cat-option-btn {
+    min-height: 44px;
+    padding: 7px 11px;
+  }
+
+  .cat-footer {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+}
+
+@media (max-width: 370px) {
+  .hud-zone-icon {
+    display: none;
+  }
+
+  .mode-btn {
+    padding: 5px 9px;
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   MODE HEMAT BATERAI (MATIKAN BLUR & PERMUKAAN GELAP SOLID)
+   ========================================================= */
+body.low-power-ui {
+  --glass-bg: rgba(24, 21, 18, 0.94);
+  --glass-bg-card: rgba(24, 21, 18, 0.94);
+  --glass-blur: none;
+}
+
+body.low-power-ui .hud-pill-btn,
+body.low-power-ui .hud-btn,
+body.low-power-ui .hud-zone-badge,
+body.low-power-ui .hud-mode-bar,
+body.low-power-ui .hud-icon-btn,
+body.low-power-ui #minimap-wrap,
+body.low-power-ui #toast,
+body.low-power-ui .podium-label,
+body.low-power-ui #reticle-label,
+body.low-power-ui #joy-base,
+body.low-power-ui .sheet,
+body.low-power-ui .modal,
+body.low-power-ui .sheet-card,
+body.low-power-ui .modal-card,
+body.low-power-ui .tts-bar,
+body.low-power-ui .twk-card,
+body.low-power-ui .twk-confirm-bar,
+body.low-power-ui .cat-exit-confirm,
+body.low-power-ui .tour-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.low-power-ui .hud-pill-btn,
+body.low-power-ui .hud-btn,
+body.low-power-ui .hud-zone-badge,
+body.low-power-ui .hud-mode-bar,
+body.low-power-ui .hud-icon-btn,
+body.low-power-ui #minimap-wrap,
+body.low-power-ui .podium-label,
+body.low-power-ui #reticle-label,
+body.low-power-ui #joy-base,
+body.low-power-ui .sheet-card,
+body.low-power-ui .modal-card,
+body.low-power-ui .tts-bar,
+body.low-power-ui .twk-card,
+body.low-power-ui .twk-confirm-bar,
+body.low-power-ui .cat-exit-card,
+body.low-power-ui .tour-card {
+  background: rgba(24, 21, 18, 0.94);
+}
+
+body.low-power-ui .hud-icon-btn.is-muted {
+  background: rgba(46, 20, 24, 0.94);
+}
+
+body.low-power-ui #toast {
+  background: rgba(24, 21, 18, 0.94);
+}
+
+body.low-power-ui #toast.is-error {
+  background: rgba(38, 18, 20, 0.94);
+}
+
+body.low-power-ui .sheet,
+body.low-power-ui .modal,
+body.low-power-ui .cat-exit-confirm {
+  background: rgba(12, 10, 8, 0.78);
+}

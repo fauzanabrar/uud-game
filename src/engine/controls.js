@@ -1,11 +1,12 @@
 export class MobileFreeRoamControls {
-  constructor(canvas, camera, { joyBase, joyKnob, onTap }) {
+  constructor(canvas, camera, { joyBase, joyKnob, onTap, onUserIntervene = null }) {
     this.canvas = canvas;
     this.camera = camera;
     this.camera.rotation.order = 'YXZ';
     this.joyBase = joyBase;
     this.joyKnob = joyKnob;
     this.onTap = onTap;
+    this.onUserIntervene = onUserIntervene;
 
     this.yaw = 0;
     this.pitch = 0;
@@ -44,6 +45,44 @@ export class MobileFreeRoamControls {
     this.camera.rotation.set(this.pitch, this.yaw, 0);
   }
 
+  clearInputs() {
+    this.keys.clear();
+    this.moveTouchId = null;
+    this.lookTouchId = null;
+    this.mousePointerId = null;
+    this.moveVec = { x: 0, y: 0 };
+    if (this.joyKnob) {
+      this.joyKnob.style.transform = 'translate(-50%, -50%)';
+    }
+    if (this.joyBase) {
+      this.joyBase.classList.add('hidden');
+    }
+  }
+
+  resolveCollision(nx, nz) {
+    let x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, nx));
+    let z = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, nz));
+
+    for (const o of this.obstacles) {
+      const dx = x - o.x;
+      const dz = z - o.z;
+      const d = Math.hypot(dx, dz);
+      const minD = o.r + 0.35;
+      if (d < minD) {
+        if (d > 0.001) {
+          x = o.x + (dx / d) * minD;
+          z = o.z + (dz / d) * minD;
+        } else {
+          x = o.x + (o.x >= 0 ? -minD : minD);
+        }
+      }
+    }
+
+    x = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, x));
+    z = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, z));
+    return { x, z };
+  }
+
   _bindEvents() {
     this.canvas.addEventListener('touchstart', (e) => {
       if (!this.enabled) return;
@@ -55,6 +94,7 @@ export class MobileFreeRoamControls {
           this.joyBase.style.left = `${t.clientX}px`;
           this.joyBase.style.top = `${t.clientY}px`;
           this.joyBase.classList.remove('hidden');
+          this.onUserIntervene?.('joystick');
         } else if (this.lookTouchId === null) {
           this.lookTouchId = t.identifier;
           this.lookLast = { x: t.clientX, y: t.clientY };
@@ -82,6 +122,9 @@ export class MobileFreeRoamControls {
           const dx = t.clientX - this.lookLast.x;
           const dy = t.clientY - this.lookLast.y;
           this.lookLast = { x: t.clientX, y: t.clientY };
+          if (Math.hypot(t.clientX - this.tapStart.x, t.clientY - this.tapStart.y) > 4) {
+            this.onUserIntervene?.('touch_drag');
+          }
           this.yaw -= dx * 0.0055;
           this.pitch = Math.max(-0.75, Math.min(0.75, this.pitch - dy * 0.0045));
         }
@@ -138,6 +181,9 @@ export class MobileFreeRoamControls {
       this.mouseLastPos = { x: e.clientX, y: e.clientY };
       const dist = Math.hypot(e.clientX - this.mouseDownPos.x, e.clientY - this.mouseDownPos.y);
       if (dist > this.mouseMaxDist) this.mouseMaxDist = dist;
+      if (dist > 4) {
+        this.onUserIntervene?.('mouse_drag');
+      }
 
       this.yaw -= dx * 0.0042;
       this.pitch = Math.max(-0.75, Math.min(0.75, this.pitch - dy * 0.0036));
@@ -168,6 +214,12 @@ export class MobileFreeRoamControls {
     window.addEventListener('keydown', (e) => {
       const tag = e.target?.tagName;
       if (!this.enabled || tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (
+        e.code === 'KeyW' || e.code === 'KeyA' || e.code === 'KeyS' || e.code === 'KeyD' ||
+        e.code === 'ArrowUp' || e.code === 'ArrowDown' || e.code === 'ArrowLeft' || e.code === 'ArrowRight'
+      ) {
+        this.onUserIntervene?.('keyboard');
+      }
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', (e) => this.keys.delete(e.code));
@@ -214,24 +266,9 @@ export class MobileFreeRoamControls {
     const rx = Math.cos(this.yaw);
     const rz = -Math.sin(this.yaw);
 
-    let nx = this.camera.position.x + (fx * forwardInput + rx * strafeInput) * speed;
-    let nz = this.camera.position.z + (fz * forwardInput + rz * strafeInput) * speed;
-
-    // Batas dinding ruangan (AABB)
-    nx = Math.max(this.bounds.minX, Math.min(this.bounds.maxX, nx));
-    nz = Math.max(this.bounds.minZ, Math.min(this.bounds.maxZ, nz));
-
-    // Batas tabrakan lingkaran podium
-    for (const o of this.obstacles) {
-      const dx = nx - o.x;
-      const dz = nz - o.z;
-      const d = Math.hypot(dx, dz);
-      const minD = o.r + 0.35;
-      if (d < minD && d > 0.001) {
-        nx = o.x + (dx / d) * minD;
-        nz = o.z + (dz / d) * minD;
-      }
-    }
+    const rawX = this.camera.position.x + (fx * forwardInput + rx * strafeInput) * speed;
+    const rawZ = this.camera.position.z + (fz * forwardInput + rz * strafeInput) * speed;
+    const { x: nx, z: nz } = this.resolveCollision(rawX, rawZ);
 
     this.camera.position.x = nx;
     this.camera.position.z = nz;

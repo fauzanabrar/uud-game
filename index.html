@@ -18,7 +18,10 @@
   <!-- HUD Melayang Minimalis (Dark Frosted Glassmorphism + Brushed Gold) -->
   <header id="hud-top">
     <div class="hud-left">
-      <button id="btn-zones" class="hud-btn hud-pill-btn" type="button">Peta</button>
+      <button id="btn-zones" class="hud-btn hud-pill-btn" type="button">
+        <span>Peta</span>
+        <span id="zones-backup-dot" class="hud-backup-dot hidden" aria-hidden="true"></span>
+      </button>
       <div id="zone-meta" class="hud-zone-badge">
         <span class="hud-zone-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -71,6 +74,14 @@
     </div>
   </header>
 
+  <!-- Tombol Kapsul Pemicu Tur Otomatis (Khusus Mode Eksplorasi) -->
+  <button id="btn-auto-walk" class="hud-btn hud-pill-btn hud-tour-trigger" type="button" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+    </svg>
+    <span>Tur Otomatis</span>
+  </button>
+
   <!-- Kartu Skenario Kasus TWK (Bisa Dilipat) -->
   <section id="twk-card" class="twk-card hidden" aria-live="polite">
     <div class="twk-card-top">
@@ -114,6 +125,36 @@
 
   <!-- Tombol Kontekstual Periksa / Masuk Portal / Pilih Jawaban -->
   <button id="btn-action" class="hidden" type="button">Periksa</button>
+
+  <!-- Kartu Status Tur Otomatis (Auto-Walk) -->
+  <section id="tour-card" class="tour-card hidden" aria-live="polite" aria-label="Status Tur Otomatis">
+    <div class="tour-card-top">
+      <div class="tour-card-meta">
+        <span id="tour-progress-chip" class="tour-progress-chip">Tur 1/4</span>
+        <span id="tour-status-chip" class="tour-status-chip">Berjalan…</span>
+      </div>
+      <button id="btn-tour-voice" class="tour-voice-btn hidden" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span>Auto-Suara</span>
+      </button>
+    </div>
+    <div id="tour-locus-heading" class="tour-locus-heading"></div>
+    <div id="tour-locus-keyword" class="tour-locus-keyword"></div>
+    <p id="tour-locus-visual" class="tour-locus-visual"></p>
+    <div id="tour-controls" class="tour-controls">
+      <button id="btn-tour-prev" class="tour-ctrl-btn" type="button">Sebelumnya</button>
+      <button id="btn-tour-pause" class="tour-ctrl-btn tour-ctrl-primary" type="button">Jeda</button>
+      <button id="btn-tour-next" class="tour-ctrl-btn" type="button">Berikutnya</button>
+      <button id="btn-tour-stop" class="tour-ctrl-btn tour-ctrl-stop" type="button">Hentikan</button>
+    </div>
+    <div id="tour-complete-controls" class="tour-controls tour-complete-controls hidden">
+      <button id="btn-tour-next-zone" class="tour-ctrl-btn tour-ctrl-primary hidden" type="button">Lanjut ke Zona Berikutnya</button>
+      <button id="btn-tour-finish" class="tour-ctrl-btn" type="button">Selesai</button>
+    </div>
+  </section>
 
   <!-- Bar Konfirmasi Pilihan Kasus TWK (Anti Salah Ketuk) -->
   <div id="twk-confirm-bar" class="twk-confirm-bar hidden" role="dialog" aria-label="Konfirmasi Jawaban">
@@ -179,9 +220,9 @@
     </div>
   </section>
 
-  <!-- Modal Pengaturan Simulasi Kasus TWK -->
+  <!-- Modal Pemilih Mode Kasus TWK (3D Spasial, Simulasi CAT, Mistake Drill) -->
   <div id="twk-setup-modal" class="modal" aria-hidden="true">
-    <div class="modal-card">
+    <div class="modal-card twk-hub-card">
       <div class="sheet-header">
         <div class="sheet-header-main">
           <span class="badge">Simulasi SKD CPNS</span>
@@ -194,39 +235,149 @@
           </svg>
         </button>
       </div>
-      <div id="twk-setup-history" class="twk-setup-history hidden"></div>
-      <div class="twk-setup-section">
-        <div class="twk-setup-label">Cakupan Soal</div>
-        <div class="twk-scope-grid">
-          <button id="btn-scope-active" class="twk-opt-card active" type="button">
-            <strong id="twk-scope-active-name">Zona Aktif</strong>
-            <span id="twk-scope-active-count">0 kasus</span>
-          </button>
-          <button id="btn-scope-all" class="twk-opt-card" type="button">
-            <strong>Lintas Zona</strong>
-            <span id="twk-scope-all-count">Semua Bab (32 kasus)</span>
-          </button>
+
+      <div class="twk-hub-body">
+        <div id="twk-setup-history" class="twk-setup-history hidden"></div>
+
+        <!-- Banner Lanjutkan Sesi CAT Tertunda -->
+        <div id="twk-resume-cat-wrap" class="twk-resume-wrap hidden">
+          <div class="twk-resume-info">
+            <strong id="twk-resume-cat-title">Sesi CAT Tertunda</strong>
+            <span id="twk-resume-cat-sub">Soal 1 / 15</span>
+          </div>
+          <button id="btn-resume-cat" class="twk-resume-btn" type="button">Lanjutkan</button>
+        </div>
+
+        <div class="twk-mode-cards">
+          <!-- 1. Kasus Zona Ini (3D Spasial) -->
+          <div class="twk-mode-card">
+            <div class="twk-mode-card-head">
+              <div class="twk-mode-card-heading">
+                <div class="twk-mode-card-title">Kasus Zona Ini (3D Spasial)</div>
+                <div id="twk-scope-active-name" class="twk-mode-card-sub">Zona Aktif</div>
+              </div>
+              <span id="twk-scope-active-count" class="badge">0 kasus</span>
+            </div>
+            <p class="twk-mode-card-desc">Jelajahi ruangan 3D saat ini dan pilih podium pasal yang tepat sesuai skenario kasus.</p>
+            <button id="btn-twk-start-spatial" class="patrol-btn-secondary twk-card-cta" type="button">
+              Mulai Kasus Zona Ini →
+            </button>
+          </div>
+
+          <!-- 2. Simulasi CAT Lintas Zona (A–E) -->
+          <div class="twk-mode-card twk-mode-card-featured">
+            <div class="twk-mode-card-head">
+              <div class="twk-mode-card-heading">
+                <div class="twk-mode-card-title">Simulasi CAT Lintas Zona (A–E)</div>
+                <div id="twk-scope-all-count" class="twk-mode-card-sub">Semua Bab (114 kasus)</div>
+              </div>
+              <span class="badge">Pilihan Ganda</span>
+            </div>
+            <p class="twk-mode-card-desc">Ujian pilihan ganda 5 opsi (A–E) acak lintas seluruh bab UUD 1945 dengan pengecoh cerdas.</p>
+
+            <div class="cat-config-grid">
+              <div class="cat-config-group">
+                <div class="cat-config-label">Jumlah Soal</div>
+                <div class="cat-seg-row" role="group" aria-label="Jumlah Soal Simulasi CAT">
+                  <button class="cat-count-btn active" data-cat-count="15" type="button">15 Soal</button>
+                  <button class="cat-count-btn" data-cat-count="30" type="button">30 Soal</button>
+                </div>
+              </div>
+              <div class="cat-config-group">
+                <div class="cat-config-label">Timer Ujian</div>
+                <button id="btn-cat-timer-toggle" class="cat-timer-toggle active" type="button" aria-pressed="true">
+                  Timer CAT: 1 mnt/soal
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-cat-start" class="patrol-btn-primary twk-card-cta" type="button">
+              Mulai Simulasi CAT
+            </button>
+          </div>
+
+          <!-- 3. Latih Soal Salah (Mistake Drill) -->
+          <div class="twk-mode-card">
+            <div class="twk-mode-card-head">
+              <div class="twk-mode-card-heading">
+                <div class="twk-mode-card-title">Latih Soal Salah (Mistake Drill)</div>
+                <div class="twk-mode-card-sub">Evaluasi khusus kasus yang keliru</div>
+              </div>
+              <span id="twk-missed-badge" class="badge twk-missed-badge">0 Kasus</span>
+            </div>
+            <p class="twk-mode-card-desc">Jawab benar soal yang pernah keliru agar otomatis terhapus dari daftar soal salah.</p>
+            <button id="btn-drill-start" class="patrol-btn-secondary twk-card-cta" type="button" disabled>
+              Belum ada soal salah — pertahankan!
+            </button>
+          </div>
         </div>
       </div>
-      <div class="twk-setup-section">
-        <div class="twk-setup-label">Jumlah Soal <span id="twk-pool-note" class="twk-pool-note"></span></div>
-        <div class="twk-count-row">
-          <button class="twk-count-btn active" data-count="5" type="button">5 Soal</button>
-          <button class="twk-count-btn" data-count="10" type="button">10 Soal</button>
-          <button class="twk-count-btn" data-count="all" type="button">Semua</button>
-        </div>
-      </div>
-      <div id="twk-missed-filter-wrap" class="twk-setup-section hidden">
-        <button id="btn-twk-missed-only" class="twk-missed-toggle" type="button" aria-pressed="false">
-          <span id="twk-missed-label">Ulangi Kasus yang Pernah Salah</span>
-        </button>
-      </div>
-      <div class="patrol-footer">
-        <button id="btn-twk-setup-cancel" class="patrol-btn-secondary" type="button">Batal</button>
-        <button id="btn-twk-start" class="patrol-btn-primary" type="button">Mulai Simulasi</button>
+
+      <div class="patrol-footer twk-hub-footer">
+        <button id="btn-twk-setup-cancel" class="patrol-btn-secondary" type="button">Tutup</button>
       </div>
     </div>
   </div>
+
+  <!-- Modal Simulasi CAT Lintas Zona & Mistake Drill -->
+  <section id="cat-modal" class="modal cat-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cat-mode-badge">
+    <div class="modal-card cat-modal-card">
+      <div class="cat-header">
+        <div class="cat-header-left">
+          <span id="cat-mode-badge" class="badge">Simulasi CAT</span>
+          <span id="cat-progress-chip" class="cat-meta-chip">Soal 1 / 15</span>
+          <span id="cat-score-chip" class="cat-score-chip">Skor: 0</span>
+        </div>
+        <div class="cat-header-right">
+          <span id="cat-timer-pill" class="cat-timer-pill hidden">15:00</span>
+          <button id="btn-cat-close" class="modal-close-btn" type="button" aria-label="Keluar dari simulasi">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="cat-progress-track" aria-hidden="true">
+        <div id="cat-progress-fill" class="cat-progress-fill"></div>
+      </div>
+
+      <div id="cat-body" class="cat-body">
+        <div id="cat-question-view" class="cat-view">
+          <div class="cat-scenario-card">
+            <p id="cat-scenario-text" class="cat-scenario-text"></p>
+          </div>
+
+          <div id="cat-options-list" class="cat-options-list" role="radiogroup" aria-label="Pilihan Jawaban A sampai E"></div>
+
+          <div id="cat-feedback-box" class="cat-feedback-box hidden">
+            <div id="cat-feedback-status" class="cat-feedback-status"></div>
+            <div class="cat-feedback-meta">
+              <span id="cat-feedback-citation" class="cat-citation-pill"></span>
+              <span id="cat-feedback-topic" class="cat-topic-pill"></span>
+            </div>
+            <p id="cat-feedback-explanation" class="cat-feedback-explanation"></p>
+          </div>
+        </div>
+
+        <div id="cat-summary-view" class="cat-view hidden"></div>
+      </div>
+
+      <div id="cat-footer" class="cat-footer hidden"></div>
+
+      <div id="cat-exit-confirm" class="cat-exit-confirm hidden" role="alertdialog" aria-modal="true" aria-labelledby="cat-exit-title">
+        <div class="cat-exit-card">
+          <h4 id="cat-exit-title">Keluar dari Sesi?</h4>
+          <p id="cat-exit-desc">Sesi latihan belum selesai. Jawaban yang sudah diperiksa tetap tersimpan di statistik Anda.</p>
+          <div class="patrol-footer">
+            <button id="btn-cat-exit-stay" class="patrol-btn-secondary" type="button">Lanjutkan</button>
+            <button id="btn-cat-exit-leave" class="patrol-btn-primary" type="button">Ya, Keluar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- Modal Konfirmasi Pindah Ruangan Saat Mode Zona Aktif -->
   <div id="twk-zone-confirm-modal" class="modal" aria-hidden="true">
@@ -264,55 +415,98 @@
         </button>
       </div>
 
-      <!-- Ringkasan Progres Global -->
-      <div id="zone-global-summary" class="zone-global-summary">
-        <div class="zone-global-head">
-          <span class="zone-global-title">Progres Global Istana</span>
-          <span id="zone-global-fraction" class="zone-global-fraction">0 / 0 Dipelajari</span>
+      <!-- Area Scrollable Modal Peta (Pencarian sticky di bawah header) -->
+      <div id="zone-modal-body" class="zone-modal-body">
+        <!-- Pencarian Cepat Pasal/Kata Kunci (Disembunyikan saat Kasus TWK) -->
+        <div id="zone-search-wrap" class="zone-search-wrap">
+          <span class="zone-search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input id="input-zone-search" class="zone-search-input" type="search" inputmode="search" enterkeyhint="search" placeholder="Cari pasal, topik, atau angka... (misal: 24C, Perppu, 20%, MK)" autocomplete="off" spellcheck="false" />
+          <button id="btn-clear-zone-search" class="zone-search-clear hidden" type="button" aria-label="Hapus pencarian">×</button>
         </div>
-        <div id="zone-mastery-badge" class="zone-mastery-badge hidden">★ 100% UUD 1945 Terkuasai</div>
-        <div class="zone-mini-bar zone-global-bar">
-          <div id="zone-global-fill" class="zone-mini-fill"></div>
-        </div>
-        <div class="zone-global-metrics">
-          <div class="zone-global-metric">
-            <strong id="zone-stat-learned">0</strong>
-            <span>Dipelajari</span>
+
+        <!-- Pengingat Backup Progres Non-Intrusif -->
+        <div id="zone-backup-reminder" class="zone-backup-reminder hidden" role="status">
+          <div class="zone-backup-reminder-text">
+            <strong>Cadangkan Progres Belajar</strong>
+            <span id="zone-backup-reminder-desc"></span>
           </div>
-          <div class="zone-global-metric">
-            <strong id="zone-stat-due">0</strong>
-            <span>Perlu Patroli</span>
-          </div>
-          <div class="zone-global-metric">
-            <strong id="zone-stat-twk">-</strong>
-            <span>Akurasi TWK</span>
+          <div class="zone-backup-reminder-actions">
+            <button id="btn-reminder-export" class="backup-reminder-primary" type="button">Ekspor Backup JSON</button>
+            <button id="btn-reminder-snooze" class="backup-reminder-secondary" type="button">Ingatkan Nanti</button>
           </div>
         </div>
+
+        <!-- Ringkasan Progres Global -->
+        <div id="zone-global-summary" class="zone-global-summary">
+          <div class="zone-global-head">
+            <span class="zone-global-title">Progres Global Istana</span>
+            <span id="zone-global-fraction" class="zone-global-fraction">0 / 0 Dipelajari</span>
+          </div>
+          <div id="zone-mastery-badge" class="zone-mastery-badge hidden">★ 100% UUD 1945 Terkuasai</div>
+          <div class="zone-mini-bar zone-global-bar">
+            <div id="zone-global-fill" class="zone-mini-fill"></div>
+          </div>
+          <div class="zone-global-metrics">
+            <div class="zone-global-metric">
+              <strong id="zone-stat-learned">0</strong>
+              <span>Dipelajari</span>
+            </div>
+            <div class="zone-global-metric">
+              <strong id="zone-stat-due">0</strong>
+              <span>Perlu Patroli</span>
+            </div>
+            <div class="zone-global-metric">
+              <strong id="zone-stat-twk">-</strong>
+              <span>Akurasi TWK</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tab Ringkas -->
+        <div id="zone-filter-bar" class="zone-filter-bar" role="group" aria-label="Filter Ruangan">
+          <button class="zone-filter-btn active" data-filter="all" type="button">Semua</button>
+          <button class="zone-filter-btn" data-filter="due" type="button">Perlu Patroli</button>
+          <button class="zone-filter-btn" data-filter="incomplete" type="button">Belum Selesai</button>
+        </div>
+
+        <div id="zone-list"></div>
       </div>
 
-      <!-- Pencarian Cepat Pasal/Judul/Kata Kunci (Disembunyikan saat Kasus TWK) -->
-      <div id="zone-search-wrap" class="zone-search-wrap">
-        <input id="input-zone-search" class="zone-search-input" type="search" placeholder="Cari pasal, judul, atau kata kunci..." autocomplete="off" />
-        <button id="btn-clear-zone-search" class="zone-search-clear hidden" type="button" aria-label="Hapus pencarian">✕</button>
-      </div>
+      <div class="zone-settings-section">
+        <button id="btn-install-pwa" class="install-pwa-btn hidden" type="button">
+          Pasang ke Layar Beranda (PWA)
+        </button>
 
-      <!-- Filter Tab Ringkas -->
-      <div id="zone-filter-bar" class="zone-filter-bar" role="group" aria-label="Filter Ruangan">
-        <button class="zone-filter-btn active" data-filter="all" type="button">Semua</button>
-        <button class="zone-filter-btn" data-filter="due" type="button">Perlu Patroli</button>
-        <button class="zone-filter-btn" data-filter="incomplete" type="button">Belum Selesai</button>
-      </div>
+        <button id="btn-battery-saver" class="graphics-toggle-row" type="button" role="switch" aria-checked="false">
+          <div class="graphics-toggle-info">
+            <span class="graphics-toggle-title">Mode Hemat Baterai</span>
+            <span class="graphics-toggle-desc">Matikan efek blur &amp; partikel agar HP tidak cepat panas</span>
+          </div>
+          <span class="graphics-toggle-switch" aria-hidden="true">
+            <span class="graphics-toggle-knob"></span>
+          </span>
+        </button>
 
-      <div id="zone-list"></div>
+        <div class="modal-backup-bar">
+          <button id="btn-export-backup" class="backup-btn" type="button">Ekspor Backup</button>
+          <button id="btn-import-backup" class="backup-btn" type="button">Impor Backup</button>
+          <input id="input-import-backup" type="file" accept=".json,application/json" hidden />
+        </div>
 
-      <button id="btn-install-pwa" class="install-pwa-btn hidden" type="button">
-        Pasang ke Layar Beranda (PWA)
-      </button>
-
-      <div class="modal-backup-bar">
-        <button id="btn-export-backup" class="backup-btn" type="button">Ekspor Backup</button>
-        <button id="btn-import-backup" class="backup-btn" type="button">Impor Backup</button>
-        <input id="input-import-backup" type="file" accept=".json,application/json" hidden />
+        <a id="btn-open-uud-pdf" class="official-doc-link" href="/docs/UUD_1945_DALAM_SATU_NASKAH.pdf" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Buka Naskah Resmi UUD 1945 (PDF)</span>
+        </a>
       </div>
     </div>
   </div>
